@@ -1,0 +1,59 @@
+"""The daily run as a LangGraph flow: collect, then rank, then write the report."""
+from datetime import date
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from .collect import collect
+from .db import ROOT, connect
+from .rank import load_profile, rank
+from .report import render
+
+
+class State(TypedDict, total=False):
+    errors: list
+    best: list  # (score, title, url), best first
+    report: str  # path of the written file
+
+
+def build(config):
+    # each step opens its own connection, because LangGraph may run steps on other threads
+    def with_db(work):
+        db = connect(config["paths"]["database"])
+        try:
+            return work(db)
+        finally:
+            db.close()
+
+    def collect_step(state):
+        return {"errors": with_db(lambda db: collect(config, db))[2]}
+
+    def rank_step(state):
+        return {"best": with_db(lambda db: rank(config, db, load_profile()))}
+
+    def report_step(state):
+        def details(db):
+            query = "SELECT source, published, body FROM articles WHERE url = ?"
+            return [(*item, *db.execute(query, (item[2],)).fetchone())
+                    for item in state["best"][:config["ranking"]["top_k"]]]
+
+        today = date.today().isoformat()
+        folder = ROOT / config["paths"]["reports"]
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"report-{today}.md"
+        path.write_text(render(with_db(details), today, state["errors"]), encoding="utf-8")
+        return {"report": str(path)}
+
+    graph = StateGraph(State)
+    graph.add_node("collect", collect_step)
+    graph.add_node("rank", rank_step)
+    graph.add_node("write_report", report_step)
+    graph.add_edge(START, "collect")
+    graph.add_edge("collect", "rank")
+    graph.add_edge("rank", "write_report")
+    graph.add_edge("write_report", END)
+    return graph.compile()
+
+
+def run(config):
+    return build(config).invoke({})

@@ -3,7 +3,8 @@ python -m newsax check-llm PROVIDER MODEL   send a test prompt and print the JSO
 python -m newsax arxiv "QUERY"              list recent arXiv papers
 python -m newsax blogs                      list recent blog posts
 python -m newsax collect                    fetch everything and keep only new items
-python -m newsax rank                       sort stored items by your interests"""
+python -m newsax rank                       sort stored items by your interests
+python -m newsax run                        collect, rank and write today's report"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
@@ -57,6 +58,9 @@ def main(args):
             for score, title, url in best[:10]:
                 print(f"{score:.2f}  {title}\n      {url}")
             print(f"{len(best)} candidates kept." if best else "Nothing to rank. Run collect first.")
+        elif args == ["run"]:
+            from .flow import run
+            print(f"Report written: {run(config)['report']}")
         else:
             sys.exit(__doc__)
     except ConfigError as e:
