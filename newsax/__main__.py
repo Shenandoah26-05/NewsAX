@@ -1,10 +1,12 @@
 """python -m newsax                             show the loaded settings
 python -m newsax check-llm PROVIDER MODEL   send a test prompt and print the JSON
 python -m newsax arxiv "QUERY"              list recent arXiv papers
-python -m newsax blogs                      list recent blog posts"""
+python -m newsax blogs                      list recent blog posts
+python -m newsax collect                    fetch everything and keep only new items"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
+from .db import connect
 from .llm import LLMError, ask_json
 from .sources import arxiv
 
@@ -36,6 +38,14 @@ def main(args):
             errors = []
             for post in blogs.fetch("", feeds=config["sources"]["blogs"], limit=2, errors=errors):
                 print(f"{post.published:%Y-%m-%d}  {post.title}  ({len(post.text)} characters)\n            {post.url}")
+            for error in errors:
+                print(f"Skipped {error}")
+        elif args == ["collect"]:
+            from .collect import collect
+            connection = connect(config["paths"]["database"])
+            found, added, errors = collect(config, connection)
+            connection.close()
+            print(f"Found {found} items, {added} new.")
             for error in errors:
                 print(f"Skipped {error}")
         else:

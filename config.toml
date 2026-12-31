@@ -26,6 +26,9 @@ content = 36000
 output = 16000
 
 [sources]
+# how far back to look, and what to search arXiv for
+days = 7
+arxiv_queries = ["language model agents", "agent memory"]
 blogs = [
     "https://simonwillison.net/atom/everything/",
     "https://huggingface.co/blog/feed.xml",

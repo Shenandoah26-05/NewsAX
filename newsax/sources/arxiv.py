@@ -1,4 +1,5 @@
 """Recent papers from the official arXiv API."""
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -49,7 +50,8 @@ def parse(xml):
         if "/api/errors" in field("id"):
             raise SourceError(f"arXiv error: {field('summary')}")
         documents.append(Document(
-            url=field("id"), title=field("title"), text=field("summary"), source="arxiv",
+            url=re.sub(r"v\d+$", "", field("id")),  # a revised paper keeps the same link
+            title=field("title"), text=field("summary"), source="arxiv",
             published=datetime.fromisoformat(field("published").replace("Z", "+00:00"))))
     return documents
 
