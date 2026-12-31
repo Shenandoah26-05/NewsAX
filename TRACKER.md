@@ -41,7 +41,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
-| T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | ⬜ |
+| T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | 🟨 |
 | T10 | D. Ranking | LLM scoring, threshold and top 8 | T02, T09 | You agree with most of the top 8 | ⬜ |
 | T11 | D. Ranking | Compare models on the labelled set | T10 | A default model is chosen | ⬜ |
 | T12 | E. Facts | Split articles into chunks within the budget | T02, T08 | No call goes over 64k | ⬜ |
@@ -92,3 +92,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T06 | done |
 | 2027-01-01 | T07 | done |
 | 2027-01-01 | T08 | done |
+| 2027-01-01 | T09 | doing |
