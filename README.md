@@ -19,6 +19,7 @@ python -m newsax               # show the loaded settings
 python -m unittest             # run the tests
 python -m newsax arxiv "language models"   # recent papers
 python -m newsax blogs                     # recent blog posts
+python -m newsax collect                   # fetch all sources, store only new items
 ```
 
 To check a model connection:

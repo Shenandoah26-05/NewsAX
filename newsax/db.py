@@ -74,14 +74,29 @@ def _content_hash(text):
     return _hash(words) if words else None
 
 
-def mark_seen(db, url, text=None):
-    """Records an item. Returns True if it is new, False if its link or text was seen before."""
+def _mark(db, url, text):
     url = normalize_url(url)
     url_hash, content_hash = _hash(url), _content_hash(text)
+    if db.execute("SELECT 1 FROM seen WHERE url_hash = ? OR content_hash = ?",
+                  (url_hash, content_hash)).fetchone():
+        return False
+    db.execute("INSERT INTO seen (url_hash, content_hash, url) VALUES (?, ?, ?)",
+               (url_hash, content_hash, url))
+    return True
+
+
+def mark_seen(db, url, text=None):
+    """Records an item. Returns True if it is new, False if its link or text was seen before."""
     with db:
-        if db.execute("SELECT 1 FROM seen WHERE url_hash = ? OR content_hash = ?",
-                      (url_hash, content_hash)).fetchone():
+        return _mark(db, url, text)
+
+
+def save_if_new(db, document):
+    """Stores a Document unless it was seen before. Returns True if it was stored."""
+    with db:  # one transaction, so an item is never marked seen without being stored
+        if not _mark(db, document.url, document.text):
             return False
-        db.execute("INSERT INTO seen (url_hash, content_hash, url) VALUES (?, ?, ?)",
-                   (url_hash, content_hash, url))
+        db.execute("INSERT INTO articles (url, title, source, published, body) VALUES (?, ?, ?, ?, ?)",
+                   (normalize_url(document.url), document.title, document.source,
+                    document.published.isoformat(), document.text))
     return True
