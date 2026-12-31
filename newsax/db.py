@@ -1,0 +1,87 @@
+"""SQLite storage, including the list of every article already seen."""
+import hashlib
+import sqlite3
+from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS seen (
+    url_hash     TEXT PRIMARY KEY,
+    content_hash TEXT,
+    url          TEXT NOT NULL,
+    first_seen   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS seen_content ON seen (content_hash);
+
+CREATE TABLE IF NOT EXISTS articles (
+    id        INTEGER PRIMARY KEY,
+    url       TEXT NOT NULL UNIQUE,
+    title     TEXT NOT NULL,
+    source    TEXT NOT NULL,
+    published TEXT,
+    body      TEXT,
+    score     REAL
+);
+CREATE TABLE IF NOT EXISTS facts (
+    id         INTEGER PRIMARY KEY,
+    article_id INTEGER NOT NULL REFERENCES articles (id),
+    text       TEXT NOT NULL,
+    quote      TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reports (
+    id      INTEGER PRIMARY KEY,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    body    TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS feedback (
+    id        INTEGER PRIMARY KEY,
+    report_id INTEGER NOT NULL REFERENCES reports (id),
+    line_id   TEXT NOT NULL,
+    kind      TEXT NOT NULL,
+    note      TEXT,
+    created   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
+
+def connect(path):
+    """Opens the database, creating the file and tables if needed. Relative paths start at the project."""
+    if str(path) != ":memory:":
+        path = ROOT / path
+        path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.execute("PRAGMA foreign_keys = ON")
+    db.executescript(SCHEMA)
+    return db
+
+
+def normalize_url(url):
+    """Makes links to the same page look the same."""
+    parts = urlsplit(url.strip())
+    query = urlencode([(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+                       if not k.lower().startswith("utm_") and k.lower() not in ("fbclid", "gclid")])
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path.rstrip("/"), query, ""))
+
+
+def _hash(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _content_hash(text):
+    words = " ".join((text or "").split()).lower()
+    return _hash(words) if words else None
+
+
+def mark_seen(db, url, text=None):
+    """Records an item. Returns True if it is new, False if its link or text was seen before."""
+    url = normalize_url(url)
+    url_hash, content_hash = _hash(url), _content_hash(text)
+    with db:
+        if db.execute("SELECT 1 FROM seen WHERE url_hash = ? OR content_hash = ?",
+                      (url_hash, content_hash)).fetchone():
+            return False
+        db.execute("INSERT INTO seen (url_hash, content_hash, url) VALUES (?, ?, ?)",
+                   (url_hash, content_hash, url))
+    return True
