@@ -2,7 +2,8 @@
 python -m newsax check-llm PROVIDER MODEL   send a test prompt and print the JSON
 python -m newsax arxiv "QUERY"              list recent arXiv papers
 python -m newsax blogs                      list recent blog posts
-python -m newsax collect                    fetch everything and keep only new items"""
+python -m newsax collect                    fetch everything and keep only new items
+python -m newsax rank                       sort stored items by your interests"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
@@ -48,6 +49,14 @@ def main(args):
             print(f"Found {found} items, {added} new.")
             for error in errors:
                 print(f"Skipped {error}")
+        elif args == ["rank"]:
+            from .rank import load_profile, rank
+            connection = connect(config["paths"]["database"])
+            best = rank(config, connection, load_profile())
+            connection.close()
+            for score, title, url in best[:10]:
+                print(f"{score:.2f}  {title}\n      {url}")
+            print(f"{len(best)} candidates kept." if best else "Nothing to rank. Run collect first.")
         else:
             sys.exit(__doc__)
     except ConfigError as e:

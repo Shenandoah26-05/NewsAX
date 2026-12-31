@@ -20,6 +20,7 @@ python -m unittest             # run the tests
 python -m newsax arxiv "language models"   # recent papers
 python -m newsax blogs                     # recent blog posts
 python -m newsax collect                   # fetch all sources, store only new items
+python -m newsax rank                      # sort them by the topics in profile.yaml
 ```
 
 To check a model connection:
