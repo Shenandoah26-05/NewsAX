@@ -14,6 +14,7 @@ Needs Python 3.11 or newer. Settings are in `config.toml`.
 ```
 python -m newsax               # show the loaded settings
 python -m unittest             # run the tests
+python -m newsax arxiv "language models"   # recent papers
 ```
 
 To check a model connection:

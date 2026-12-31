@@ -8,14 +8,14 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | Phase | Done | Total |
 |---|---|---|
-| 1. Basic flow | 2 | 8 |
+| 1. Basic flow | 3 | 8 |
 | 2. Pick and read well | 0 | 7 |
 | 3. Your reactions | 0 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 0 | 5 |
-| **All** | **2** | **30** |
+| **All** | **3** | **30** |
 
-**Next up:** T02, T04, T05
+**Next up:** T02, T05
 
 ## How we work
 
@@ -31,7 +31,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T01 | A. Setup | Project skeleton and config file | - | A command runs and reads the config | ✅ 2027-01-01 |
 | T02 | A. Setup | LLM layer: Ollama + OpenRouter | T01 | The same prompt returns valid JSON from both | 🟨 |
 | T03 | A. Setup | SQLite tables and seen list | T01 | A saved item is recognised the second time | ✅ 2027-01-01 |
-| T04 | B. Sources | arXiv fetcher | T01 | Returns recent papers for one query | ⬜ |
+| T04 | B. Sources | arXiv fetcher | T01 | Returns recent papers for one query | ✅ 2027-01-01 |
 | T05 | B. Sources | Blog RSS fetcher and text cleaning | T01 | Returns clean article text from 3 blogs | ⬜ |
 | T06 | B. Sources | Remove duplicates | T03, T04, T05 | A second run adds no repeats | ⬜ |
 | T07 | C. First report | `profile.yaml`, embeddings and similarity rank | T06 | On-topic items come out on top | ⬜ |
@@ -87,3 +87,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T01 | done |
 | 2027-01-01 | T02 | doing |
 | 2027-01-01 | T03 | done |
+| 2027-01-01 | T04 | done |

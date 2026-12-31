@@ -1,9 +1,11 @@
 """python -m newsax                             show the loaded settings
-python -m newsax check-llm PROVIDER MODEL   send a test prompt and print the JSON"""
+python -m newsax check-llm PROVIDER MODEL   send a test prompt and print the JSON
+python -m newsax arxiv "QUERY"              list recent arXiv papers"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
 from .llm import LLMError, ask_json
+from .sources import arxiv
 
 CHECK_PROMPT = "Is this about AI research: 'A new method makes language models faster'? Give a short reason."
 CHECK_SCHEMA = {
@@ -25,10 +27,15 @@ def main(args):
             print(f"  context    {config['budget']['context']} tokens")
         elif len(args) == 3 and args[0] == "check-llm" and args[1] in PROVIDERS:
             print(ask_json(args[1], args[2], CHECK_PROMPT, CHECK_SCHEMA, config["budget"]))
+        elif len(args) == 2 and args[0] == "arxiv":
+            for paper in arxiv.fetch(args[1], limit=5):
+                print(f"{paper.published:%Y-%m-%d}  {paper.title}\n            {paper.url}")
         else:
             sys.exit(__doc__)
     except ConfigError as e:
         sys.exit(f"Config error: {e}")
+    except arxiv.SourceError as e:
+        sys.exit(f"Source error: {e}")
     except LLMError as e:
         sys.exit(f"Model error: {e}")
 
