@@ -1,20 +1,37 @@
-"""python -m newsax: reads the config and shows what the agent will use."""
+"""python -m newsax                             show the loaded settings
+python -m newsax check-llm PROVIDER MODEL   send a test prompt and print the JSON"""
 import sys
 
-from .config import STEPS, ConfigError, load
+from .config import PROVIDERS, STEPS, ConfigError, load
+from .llm import LLMError, ask_json
+
+CHECK_PROMPT = "Is this about AI research: 'A new method makes language models faster'? Give a short reason."
+CHECK_SCHEMA = {
+    "type": "object",
+    "properties": {"about_ai": {"type": "boolean"}, "reason": {"type": "string"}},
+    "required": ["about_ai", "reason"],
+    "additionalProperties": False,
+}
 
 
-def main():
+def main(args):
     try:
         config = load()
+        if not args:
+            print("Config loaded.")
+            for step in STEPS:
+                llm = config["llm"][step]
+                print(f"  {step:<11}{llm['provider']:<12}{llm.get('model') or '(model not set)'}")
+            print(f"  context    {config['budget']['context']} tokens")
+        elif len(args) == 3 and args[0] == "check-llm" and args[1] in PROVIDERS:
+            print(ask_json(args[1], args[2], CHECK_PROMPT, CHECK_SCHEMA, config["budget"]))
+        else:
+            sys.exit(__doc__)
     except ConfigError as e:
         sys.exit(f"Config error: {e}")
-    print("Config loaded.")
-    for step in STEPS:
-        llm = config["llm"][step]
-        print(f"  {step:<11}{llm['provider']:<12}{llm.get('model') or '(model not set)'}")
-    print(f"  context    {config['budget']['context']} tokens")
+    except LLMError as e:
+        sys.exit(f"Model error: {e}")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
