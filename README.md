@@ -12,9 +12,13 @@ An agent that collects new research and blog posts, picks what matters to you, a
 Needs Python 3.11 or newer. Settings are in `config.toml`.
 
 ```
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
 python -m newsax               # show the loaded settings
 python -m unittest             # run the tests
 python -m newsax arxiv "language models"   # recent papers
+python -m newsax blogs                     # recent blog posts
 ```
 
 To check a model connection:

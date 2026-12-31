@@ -1,6 +1,7 @@
 """python -m newsax                             show the loaded settings
 python -m newsax check-llm PROVIDER MODEL   send a test prompt and print the JSON
-python -m newsax arxiv "QUERY"              list recent arXiv papers"""
+python -m newsax arxiv "QUERY"              list recent arXiv papers
+python -m newsax blogs                      list recent blog posts"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
@@ -30,6 +31,13 @@ def main(args):
         elif len(args) == 2 and args[0] == "arxiv":
             for paper in arxiv.fetch(args[1], limit=5):
                 print(f"{paper.published:%Y-%m-%d}  {paper.title}\n            {paper.url}")
+        elif args == ["blogs"]:
+            from .sources import blogs  # needs the libraries in requirements.txt
+            errors = []
+            for post in blogs.fetch("", feeds=config["sources"]["blogs"], limit=2, errors=errors):
+                print(f"{post.published:%Y-%m-%d}  {post.title}  ({len(post.text)} characters)\n            {post.url}")
+            for error in errors:
+                print(f"Skipped {error}")
         else:
             sys.exit(__doc__)
     except ConfigError as e:
