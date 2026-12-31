@@ -8,14 +8,14 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | Phase | Done | Total |
 |---|---|---|
-| 1. Basic flow | 6 | 8 |
+| 1. Basic flow | 7 | 8 |
 | 2. Pick and read well | 0 | 7 |
 | 3. Your reactions | 0 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 0 | 5 |
-| **All** | **6** | **30** |
+| **All** | **7** | **30** |
 
-**Next up:** T02, T08
+**Next up:** T02, T09, T26, T27, T28
 
 ## How we work
 
@@ -35,7 +35,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T05 | B. Sources | Blog RSS fetcher and text cleaning | T01 | Returns clean article text from 3 blogs | ✅ 2027-01-01 |
 | T06 | B. Sources | Remove duplicates | T03, T04, T05 | A second run adds no repeats | ✅ 2027-01-01 |
 | T07 | C. First report | `profile.yaml`, embeddings and similarity rank | T06 | On-topic items come out on top | ✅ 2027-01-01 |
-| T08 | C. First report | LangGraph flow that writes `report.md` | T07 | One command runs start to finish | ⬜ |
+| T08 | C. First report | LangGraph flow that writes `report.md` | T07 | One command runs start to finish | ✅ 2027-01-01 |
 
 ## Phase 2: Pick and read well
 
@@ -91,3 +91,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T05 | done |
 | 2027-01-01 | T06 | done |
 | 2027-01-01 | T07 | done |
+| 2027-01-01 | T08 | done |

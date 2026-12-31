@@ -9,6 +9,8 @@ An agent that collects new research and blog posts, picks what matters to you, a
 
 ## Run
 
+`python -m newsax run` does everything and writes `reports/report-DATE.md`. Ollama must be running with the `all-minilm` model.
+
 Needs Python 3.11 or newer. Settings are in `config.toml`.
 
 ```
