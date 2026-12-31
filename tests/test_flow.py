@@ -14,7 +14,7 @@ class FlowTest(unittest.TestCase):
         post = Document("https://e.com/1", "Agent memory", "About agents.", "blog", datetime.now(timezone.utc))
         with tempfile.TemporaryDirectory() as folder:
             config = {"paths": {"database": f"{folder}/t.db", "reports": f"{folder}/reports"},
-                      "sources": {"days": 7, "arxiv_queries": [], "blogs": []},
+                      "sources": {"days": 7, "arxiv_queries": [], "blogs": ["feed"]},
                       "ranking": {"candidates": 40, "top_k": 8}, "embeddings": {"model": "m"}}
             with mock.patch.object(collect.blogs, "fetch", return_value=[post]), \
                  mock.patch.object(rank, "embed", side_effect=lambda m, texts: [[1.0]] * len(texts)):
@@ -22,6 +22,21 @@ class FlowTest(unittest.TestCase):
             text = Path(result["report"]).read_text(encoding="utf-8")
         self.assertIn("## 1. Agent memory", text)
         self.assertIn("<https://e.com/1>", text)
+
+    def test_failed_run_continues_from_the_failed_step(self):
+        post = Document("https://e.com/1", "Agent memory", "About agents.", "blog", datetime.now(timezone.utc))
+        with tempfile.TemporaryDirectory() as folder:
+            config = {"paths": {"database": f"{folder}/t.db", "reports": f"{folder}/reports"},
+                      "sources": {"days": 7, "arxiv_queries": [], "blogs": ["feed"]},
+                      "ranking": {"candidates": 40, "top_k": 8}, "embeddings": {"model": "m"}}
+            with mock.patch.object(collect.blogs, "fetch", return_value=[post]) as fetch:
+                with mock.patch.object(rank, "embed", side_effect=RuntimeError("Ollama is off")), \
+                     self.assertRaises(RuntimeError):
+                    flow.run(config)
+                with mock.patch.object(rank, "embed", side_effect=lambda m, texts: [[1.0]] * len(texts)):
+                    result = flow.run(config)
+            self.assertEqual(fetch.call_count, 1)  # collecting was not repeated
+            self.assertIn("Agent memory", Path(result["report"]).read_text(encoding="utf-8"))
 
 
 class ReportTest(unittest.TestCase):

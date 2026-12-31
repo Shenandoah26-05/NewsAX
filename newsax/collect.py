@@ -10,11 +10,16 @@ def collect(config, db):
     sources = config["sources"]
     since = datetime.now(timezone.utc) - timedelta(days=sources["days"])
     documents, errors = [], []
+    # any failure is recorded and skipped, so one source cannot cost the whole report
     for query in sources["arxiv_queries"]:
         try:
             documents += arxiv.fetch(query, since)
-        except arxiv.SourceError as e:
+        except Exception as e:
             errors.append(f"arXiv '{query}': {e}")
-    documents += blogs.fetch("", since, sources["blogs"], errors=errors)
+    for feed in sources["blogs"]:
+        try:
+            documents += blogs.fetch("", since, [feed], errors=errors)
+        except Exception as e:
+            errors.append(f"{feed}: {e}")
     added = sum(save_if_new(db, d) for d in documents)
     return len(documents), added, errors

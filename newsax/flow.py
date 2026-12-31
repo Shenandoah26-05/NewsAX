@@ -1,7 +1,9 @@
 """The daily run as a LangGraph flow: collect, then rank, then write the report."""
 from datetime import date
+from pathlib import Path
 from typing import TypedDict
 
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
 from .collect import collect
@@ -16,7 +18,7 @@ class State(TypedDict, total=False):
     report: str  # path of the written file
 
 
-def build(config):
+def build(config, checkpointer=None):
     # each step opens its own connection, because LangGraph may run steps on other threads
     def with_db(work):
         db = connect(config["paths"]["database"])
@@ -52,8 +54,17 @@ def build(config):
     graph.add_edge("collect", "rank")
     graph.add_edge("rank", "write_report")
     graph.add_edge("write_report", END)
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
 
 
 def run(config):
-    return build(config).invoke({})
+    """One run a day. If today's run stopped halfway, it continues from the step that failed."""
+    saved = ROOT / Path(config["paths"]["database"]).with_name("checkpoints.db")
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    thread = {"configurable": {"thread_id": date.today().isoformat()}}
+    with SqliteSaver.from_conn_string(str(saved)) as checkpointer:
+        graph = build(config, checkpointer)
+        unfinished = graph.get_state(thread).next
+        if unfinished:
+            print(f"Continuing the earlier run from: {', '.join(unfinished)}")
+        return graph.invoke(None if unfinished else {}, thread)
