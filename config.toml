@@ -25,6 +25,13 @@ memory = 8000
 content = 36000
 output = 16000
 
+[sources]
+blogs = [
+    "https://simonwillison.net/atom/everything/",
+    "https://huggingface.co/blog/feed.xml",
+    "https://magazine.sebastianraschka.com/feed",
+]
+
 [ranking]
 candidates = 40
 top_k = 8
