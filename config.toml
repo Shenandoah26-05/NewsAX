@@ -25,6 +25,10 @@ memory = 8000
 content = 36000
 output = 16000
 
+# used to compare articles with your interests (an Ollama embedding model)
+[embeddings]
+model = "all-minilm"
+
 [sources]
 # how far back to look, and what to search arXiv for
 days = 7
