@@ -9,13 +9,13 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | Phase | Done | Total |
 |---|---|---|
 | 1. Basic flow | 7 | 8 |
-| 2. Pick and read well | 0 | 7 |
+| 2. Pick and read well | 1 | 7 |
 | 3. Your reactions | 0 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 0 | 5 |
-| **All** | **7** | **30** |
+| **All** | **8** | **30** |
 
-**Next up:** T02, T09, T26, T27, T28
+**Next up:** T02, T26, T27, T28
 
 ## How we work
 
@@ -41,7 +41,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
-| T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | 🟨 |
+| T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | ✅ 2027-01-01 |
 | T10 | D. Ranking | LLM scoring, threshold and top 8 | T02, T09 | You agree with most of the top 8 | ⬜ |
 | T11 | D. Ranking | Compare models on the labelled set | T10 | A default model is chosen | ⬜ |
 | T12 | E. Facts | Split articles into chunks within the budget | T02, T08 | No call goes over 64k | ⬜ |
@@ -93,3 +93,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T07 | done |
 | 2027-01-01 | T08 | done |
 | 2027-01-01 | T09 | doing |
+| 2027-01-01 | T09 | done |
