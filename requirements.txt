@@ -2,3 +2,4 @@ feedparser>=6.0
 trafilatura>=2.0
 pyyaml>=6.0
 langgraph>=1.0
+langgraph-checkpoint-sqlite>=2.0
