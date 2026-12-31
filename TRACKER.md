@@ -29,7 +29,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
 | T01 | A. Setup | Project skeleton and config file | - | A command runs and reads the config | ✅ 2027-01-01 |
-| T02 | A. Setup | LLM layer: Ollama + OpenRouter | T01 | The same prompt returns valid JSON from both | ⬜ |
+| T02 | A. Setup | LLM layer: Ollama + OpenRouter | T01 | The same prompt returns valid JSON from both | 🟨 |
 | T03 | A. Setup | SQLite tables and seen list | T01 | A saved item is recognised the second time | ⬜ |
 | T04 | B. Sources | arXiv fetcher | T01 | Returns recent papers for one query | ⬜ |
 | T05 | B. Sources | Blog RSS fetcher and text cleaning | T01 | Returns clean article text from 3 blogs | ⬜ |
@@ -85,3 +85,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 |---|---|---|
 | 2027-01-01 | T01 | doing |
 | 2027-01-01 | T01 | done |
+| 2027-01-01 | T02 | doing |

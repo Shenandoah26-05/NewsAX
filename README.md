@@ -16,6 +16,15 @@ python -m newsax               # show the loaded settings
 python -m unittest             # run the tests
 ```
 
+To check a model connection:
+
+```
+python -m newsax check-llm ollama llama3.2
+python -m newsax check-llm openrouter <model-id>
+```
+
+OpenRouter needs a key: copy `.env.example` to `.env` and add it there.
+
 ## Tracker website
 
 ```

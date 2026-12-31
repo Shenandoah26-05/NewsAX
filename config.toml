@@ -7,15 +7,15 @@ reports = "reports"
 # provider is "ollama" or "openrouter"; set model to any model that provider offers
 [llm.scoring]
 provider = "ollama"
-model = ""
+model = "llama3.2"
 
 [llm.extraction]
 provider = "ollama"
-model = ""
+model = "llama3.2"
 
 [llm.synthesis]
-provider = "openrouter"
-model = ""
+provider = "ollama"
+model = "llama3.2"
 
 # token budget for one model call
 [budget]
