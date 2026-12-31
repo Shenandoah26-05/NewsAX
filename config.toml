@@ -1,0 +1,31 @@
+# Settings for the Morning Insights Agent. No secrets here: API keys go in .env.
+
+[paths]
+database = "data/newsax.db"
+reports = "reports"
+
+# provider is "ollama" or "openrouter"; set model to any model that provider offers
+[llm.scoring]
+provider = "ollama"
+model = ""
+
+[llm.extraction]
+provider = "ollama"
+model = ""
+
+[llm.synthesis]
+provider = "openrouter"
+model = ""
+
+# token budget for one model call
+[budget]
+context = 64000
+system = 4000
+memory = 8000
+content = 36000
+output = 16000
+
+[ranking]
+candidates = 40
+top_k = 8
+facts_per_article = 4

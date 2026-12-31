@@ -8,14 +8,14 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | Phase | Done | Total |
 |---|---|---|
-| 1. Basic flow | 0 | 8 |
+| 1. Basic flow | 1 | 8 |
 | 2. Pick and read well | 0 | 7 |
 | 3. Your reactions | 0 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 0 | 5 |
-| **All** | **0** | **30** |
+| **All** | **1** | **30** |
 
-**Next up:** Batch A (T01, T02, T03)
+**Next up:** T02, T03, T04, T05
 
 ## How we work
 
@@ -28,7 +28,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
-| T01 | A. Setup | Project skeleton and config file | - | A command runs and reads the config | ⬜ |
+| T01 | A. Setup | Project skeleton and config file | - | A command runs and reads the config | ✅ 2027-01-01 |
 | T02 | A. Setup | LLM layer: Ollama + OpenRouter | T01 | The same prompt returns valid JSON from both | ⬜ |
 | T03 | A. Setup | SQLite tables and seen list | T01 | A saved item is recognised the second time | ⬜ |
 | T04 | B. Sources | arXiv fetcher | T01 | Returns recent papers for one query | ⬜ |
@@ -83,3 +83,5 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | Date | Tickets | Notes |
 |---|---|---|
+| 2027-01-01 | T01 | doing |
+| 2027-01-01 | T01 | done |
