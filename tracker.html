@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morning Insights Agent</title>
+<style>
+:root{--text:#1f2430;--mute:#5f6675;--accent:#44507a;--glass:#ffffffa6;--edge:#1f243017;--shadow:0 1px 2px #1f24300a,0 8px 24px #1f24300d;
+--bg:linear-gradient(160deg,#eef0f5,#e8ecf3 45%,#eeebf2);--solid:#fff}
+[data-theme=dark]{color-scheme:dark;--text:#e6e8ee;--mute:#9aa1b1;--accent:#a9b5e0;--glass:#ffffff0a;--edge:#ffffff17;--shadow:0 8px 24px #0004;
+--bg:linear-gradient(160deg,#14161c,#171a23 45%,#19171f);--solid:#1d2029}
+*{box-sizing:border-box}html{background:var(--bg) fixed}
+body{margin:0 auto;max-width:1240px;padding:40px 28px;color:var(--text);font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.glass,.prose{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header{padding:0 0 22px;border-bottom:1px solid var(--edge);animation:fade .4s both}
+h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em}
+h2{margin:32px 0 10px;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+h3{margin:0 0 10px;font-size:13px;font-weight:600}small{color:var(--mute);display:block;font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.cards>div{display:flex;flex-direction:column}.prose{border-radius:10px;padding:4px 20px;flex:1}
+#sum{margin:16px 0 6px}
+progress{display:block;width:100%;height:6px;border:0;border-radius:3px;overflow:hidden;background:var(--edge);-webkit-appearance:none;appearance:none}
+progress::-webkit-progress-bar{background:var(--edge)}
+progress::-webkit-progress-value{background:var(--accent);transition:width .5s}
+progress::-moz-progress-bar{background:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+button{font:inherit;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:6px;padding:5px 12px;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--accent);box-shadow:var(--shadow)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--solid)}
+button:disabled{opacity:.4;cursor:not-allowed}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:start}
+.col{--tint:#8a9bbd;max-height:75vh;overflow-y:auto;border-radius:10px;padding:12px;border-top:2px solid var(--tint);animation:fade .3s both}
+.col.doing{--tint:#bfa06a}.col.locked{--tint:#9a96a8}.col.blocked{--tint:#b57d7d}.col.done{--tint:#7fa38c}
+.card{display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:8px;background:var(--solid);font-size:14px;line-height:1.45}
+.card.locked{background:transparent;color:var(--mute)}
+.card b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--accent)}
+dialog{background:var(--solid);color:var(--text);border:1px solid var(--edge);box-shadow:0 24px 60px #0004;border-radius:12px;width:min(560px,92vw);padding:26px}
+dialog[open]{animation:fade .2s both}
+dialog::backdrop{background:#14161c66;backdrop-filter:blur(3px)}
+dialog h3{font-size:17px}dialog h4{margin:16px 0 2px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}dialog p{margin:0}
+#msg{color:var(--accent);min-height:1.5em}
+#log{border-radius:10px;padding:12px 16px}
+@keyframes fade{from{opacity:0;translate:0 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#theme,#theme:hover:not(:disabled){background:none;border:0;box-shadow:none;padding:4px;font-size:24px;line-height:1}
+/* neon */
+:root{--accent:#6a1fe0;--n1:#00a8c6;--n2:#d81b9c;--glow:5px}
+[data-theme=dark]{--accent:#4df3ff;--n1:#4df3ff;--n2:#ff4fd8;--glow:14px;--solid:#10121c;--glass:#ffffff08;
+--bg:radial-gradient(circle at 12% 0%,#2a0f3d,transparent 45%),radial-gradient(circle at 90% 20%,#06303d,transparent 45%),#090a10}
+h1{color:var(--accent);text-shadow:0 0 var(--glow) color-mix(in srgb,var(--accent) 45%,transparent)}
+h2{color:var(--n2)}
+header{border-bottom:2px solid;border-image:linear-gradient(90deg,var(--n1),var(--n2),transparent) 1}
+.prose,.col,#log{border-color:color-mix(in srgb,var(--n1) 40%,transparent);box-shadow:0 0 var(--glow) color-mix(in srgb,var(--n1) 22%,transparent)}
+.col{--tint:var(--n1);border-color:var(--tint);box-shadow:0 0 var(--glow) color-mix(in srgb,var(--tint) 35%,transparent)}
+.col.doing{--tint:#f59e0b}.col.locked{--tint:#9d5cff}.col.blocked{--tint:#ff2d6f}.col.done{--tint:#10c878}
+.col h3{color:color-mix(in srgb,var(--tint) 65%,#000)}
+[data-theme=dark] .col h3{color:var(--tint)}
+.card{border-color:color-mix(in srgb,var(--tint) 45%,transparent)}
+.card:hover:not(:disabled),nav button:hover:not(:disabled){border-color:var(--tint,var(--n1));box-shadow:0 0 var(--glow) var(--tint,var(--n1))}
+button[aria-pressed=true]{box-shadow:0 0 var(--glow) var(--accent)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,var(--n1),var(--n2));box-shadow:0 0 var(--glow) var(--n1)}
+dialog{border-color:var(--n1);box-shadow:0 0 calc(var(--glow)*2) color-mix(in srgb,var(--n1) 55%,transparent)}
+[data-theme=dark] h1{text-shadow:0 0 6px var(--accent),0 0 22px var(--accent),0 0 42px var(--n2)}
+[data-theme=dark] h2,[data-theme=dark] .col h3,[data-theme=dark] .card b{text-shadow:0 0 8px currentColor}
+</style>
+<script>
+// saved choice first, otherwise follow the system setting
+let theme;try{theme=localStorage.getItem("theme")}catch(e){}
+document.documentElement.dataset.theme=theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+</script></head><body>
+<header><div><h1>Morning Insights Agent</h1>
+<small>An AI helper that writes you a short news report every morning.</small></div><button id="theme" type="button"></button></header>
+
+<div class="cards">
+<div><h2>The problem</h2>
+<div class="prose"><p>New research papers, blog posts and discussions appear every day. Reading them all is impossible.
+It is hard to tell what is truly new, what connects to things you read before, and what is worth your time.</p></div></div>
+
+<div><h2>The solution</h2>
+<div class="prose"><p>An agent that does the first round of reading for you:</p>
+<ol><li><b>Collects</b> new items from places you trust.</li>
+<li><b>Picks</b> the ones that matter to you.</li>
+<li><b>Pulls out</b> the key points and checks their quotes against the source.</li>
+<li><b>Writes</b> a short report in a style you like.</li>
+<li><b>Learns</b> from your thumbs up, thumbs down and notes.</li></ol>
+<p>It is built mostly on open-source tools and can run on your own computer (Ollama) or use online models (OpenRouter).</p></div></div>
+</div>
+
+<h2>The tracker</h2>
+<div class="prose"><p>The project is split into small tasks called <b>tickets</b>. Click a ticket to see what it does.
+A <b>locked</b> ticket needs other tickets finished first. It unlocks when they are all marked done.</p></div>
+<small id="mode"></small>
+<div id="sum"></div><progress id="bar"></progress>
+<nav id="nav"></nav><div id="board"></div>
+<h2>History</h2><div id="log" class="glass"></div>
+<dialog id="box"></dialog>
+
+<script>
+let tickets=[{"id": "T01", "batch": "A. Setup", "title": "Project skeleton and config file", "needs": [], "when": "A command runs and reads the config", "status": "todo", "phase": "Phase 1: Basic flow", "what": "Creates the empty project: folders, installed libraries and one settings file.", "why": "It is the foundation. Every other piece of code lives inside it."}, {"id": "T02", "batch": "A. Setup", "title": "LLM layer: Ollama + OpenRouter", "needs": ["T01"], "when": "The same prompt returns valid JSON from both", "status": "todo", "phase": "Phase 1: Basic flow", "what": "Builds one doorway to the AI models, whether they run on your computer (Ollama) or online (OpenRouter).", "why": "We can switch models by changing a setting instead of rewriting code."}, {"id": "T03", "batch": "A. Setup", "title": "SQLite tables and seen list", "needs": ["T01"], "when": "A saved item is recognised the second time", "status": "todo", "phase": "Phase 1: Basic flow", "what": "Creates a small database, including a list of every article we have already seen.", "why": "The agent does not show you the same article twice."}, {"id": "T04", "batch": "B. Sources", "title": "arXiv fetcher", "needs": ["T01"], "when": "Returns recent papers for one query", "status": "todo", "phase": "Phase 1: Basic flow", "what": "Writes the part that collects new research papers from arXiv, a free library of papers.", "why": "This is our first source of news."}, {"id": "T05", "batch": "B. Sources", "title": "Blog RSS fetcher and text cleaning", "needs": ["T01"], "when": "Returns clean article text from 3 blogs", "status": "todo", "phase": "Phase 1: Basic flow", "what": "Collects new posts from blogs and strips away menus and ads, leaving the text.", "why": "Much useful news appears on blogs before anywhere else."}, {"id": "T06", "batch": "B. Sources", "title": "Remove duplicates", "needs": ["T03", "T04", "T05"], "when": "A second run adds no repeats", "status": "todo", "phase": "Phase 1: Basic flow", "what": "Spots the same article arriving twice and keeps only one copy.", "why": "Saves reading time and computer time."}, {"id": "T07", "batch": "C. First report", "title": "profile.yaml, embeddings and similarity rank", "needs": ["T06"], "when": "On-topic items come out on top", "status": "todo", "phase": "Phase 1: Basic flow", "what": "You write down your interests. The program sorts articles by how close they are to them.", "why": "A first rough filter, so only likely matches go further."}, {"id": "T08", "batch": "C. First report", "title": "LangGraph flow that writes report.md", "needs": ["T07"], "when": "One command runs start to finish", "status": "todo", "phase": "Phase 1: Basic flow", "what": "Joins the steps together so one command collects, sorts and writes a simple report.", "why": "The first version that works from start to finish."}, {"id": "T09", "batch": "D. Ranking", "title": "Hand-label about 30 articles (you)", "needs": ["T08"], "when": "Each is marked read or skip", "status": "todo", "phase": "Phase 2: Pick and read well", "what": "You mark about 30 articles as read or skip.", "why": "This is the answer sheet we use to check that the AI agrees with your taste."}, {"id": "T10", "batch": "D. Ranking", "title": "LLM scoring, threshold and top 8", "needs": ["T02", "T09"], "when": "You agree with most of the top 8", "status": "todo", "phase": "Phase 2: Pick and read well", "what": "The AI scores each article on how new, useful and connected it is, and keeps the best eight.", "why": "This decides what is worth your morning."}, {"id": "T11", "batch": "D. Ranking", "title": "Compare models on the labelled set", "needs": ["T10"], "when": "A default model is chosen", "status": "todo", "phase": "Phase 2: Pick and read well", "what": "Tries several AI models on your marked articles and picks the best one.", "why": "A choice based on results, not on reputation."}, {"id": "T12", "batch": "E. Facts", "title": "Split articles into chunks within the budget", "needs": ["T02", "T08"], "when": "No call goes over 64k", "status": "todo", "phase": "Phase 2: Pick and read well", "what": "Cuts long articles into smaller pieces that fit in the model's memory.", "why": "A model can only read a limited amount at once."}, {"id": "T13", "batch": "E. Facts", "title": "Fact extraction, up to 4 per article", "needs": ["T10", "T12"], "when": "Each fact has a quote", "status": "todo", "phase": "Phase 2: Pick and read well", "what": "The AI pulls up to four important points from each good article, each with the sentence it came from.", "why": "You get the key points without reading everything."}, {"id": "T14", "batch": "E. Facts", "title": "Quote check", "needs": ["T13"], "when": "A fake quote is dropped", "status": "todo", "phase": "Phase 2: Pick and read well", "what": "The program checks that each quoted sentence really is in the article.", "why": "AI can make things up. This drops invented quotes."}, {"id": "T15", "batch": "E. Facts", "title": "Store articles and facts", "needs": ["T03", "T14"], "when": "Each fact traces back to its source", "status": "todo", "phase": "Phase 2: Pick and read well", "what": "Saves the articles and their points in the database.", "why": "Every point can be traced to its source and reused later."}, {"id": "T16", "batch": "F. Writing", "title": "Synthesizer: themes, sections and summary", "needs": ["T15"], "when": "Every line links to a source", "status": "todo", "phase": "Phase 3: Your reactions", "what": "The AI groups the points by theme and writes the report, with a short summary on top.", "why": "This is the thing you actually read."}, {"id": "T17", "batch": "F. Writing", "title": "Style guide from your writing preferences (needs your input)", "needs": ["T16"], "when": "You like how it reads", "status": "todo", "phase": "Phase 3: Your reactions", "what": "You say how you like things written, and the agent follows that style.", "why": "A report you enjoy is a report you read."}, {"id": "T18", "batch": "G. Web and feedback", "title": "Report web page (FastAPI + HTMX), HTML escaped", "needs": ["T16"], "when": "The report opens in a browser", "status": "todo", "phase": "Phase 3: Your reactions", "what": "Turns the report into a web page.", "why": "Easier to read, and the base for giving feedback."}, {"id": "T19", "batch": "G. Web and feedback", "title": "Thumbs, notes, \"more like this\", \"stop showing\"", "needs": ["T18"], "when": "Buttons work on every line", "status": "todo", "phase": "Phase 3: Your reactions", "what": "Adds thumbs up, thumbs down and notes on each line.", "why": "This is how you tell the agent what you liked."}, {"id": "T20", "batch": "G. Web and feedback", "title": "Save feedback to SQLite", "needs": ["T19"], "when": "Feedback is still there after a restart", "status": "todo", "phase": "Phase 3: Your reactions", "what": "Stores your reactions in the database.", "why": "Without this, feedback is lost when you close the page."}, {"id": "T21", "batch": "H. Memory", "title": "Mem0 learns preferences from your notes", "needs": ["T20"], "when": "A note shows up as a preference", "status": "todo", "phase": "Phase 4: Learning", "what": "Turns your notes into remembered preferences.", "why": "The agent learns what you care about."}, {"id": "T22", "batch": "H. Memory", "title": "Store past facts in Qdrant", "needs": ["T15"], "when": "A search returns related facts", "status": "todo", "phase": "Phase 4: Learning", "what": "Stores past points so they can be searched by meaning.", "why": "Lets the agent remember what it already told you."}, {"id": "T23", "batch": "H. Memory", "title": "Link today's news to past reports", "needs": ["T16", "T22"], "when": "The report mentions a real earlier item", "status": "todo", "phase": "Phase 4: Learning", "what": "Connects today's news with earlier reports.", "why": "You see how a story develops over time."}, {"id": "T24", "batch": "I. Adapting", "title": "Feedback changes ranking and filters, with fade-out", "needs": ["T20", "T21"], "when": "A thumbs down lowers similar items", "status": "todo", "phase": "Phase 4: Learning", "what": "Your thumbs change what gets picked next. Old dislikes slowly fade.", "why": "Reports improve the more you use them."}, {"id": "T25", "batch": "I. Adapting", "title": "Queries use preferences, plus 1 or 2 exploratory", "needs": ["T21"], "when": "Queries change after feedback", "status": "todo", "phase": "Phase 4: Learning", "what": "The agent writes its searches from what you like, plus one or two new directions.", "why": "It follows your interests without trapping you in a bubble."}, {"id": "T26", "batch": "J. More sources", "title": "Substack and OpenAlex", "needs": ["T08"], "when": "Both show up in candidates", "status": "todo", "phase": "Phase 5: Daily use", "what": "Adds Substack newsletters and OpenAlex, a free index of research.", "why": "A wider view of what is happening."}, {"id": "T27", "batch": "J. More sources", "title": "Reddit (optional): check what is allowed first", "needs": ["T08"], "when": "Added, or dropped with a reason", "status": "todo", "phase": "Phase 5: Daily use", "what": "Checks whether Reddit may be used, then adds it or drops it.", "why": "We only collect data in permitted ways."}, {"id": "T28", "batch": "K. Reliability", "title": "Resume from checkpoint; one bad source doesn't stop the run", "needs": ["T08"], "when": "A forced failure recovers", "status": "todo", "phase": "Phase 5: Daily use", "what": "If a run breaks halfway, it continues from where it stopped. One broken source does not stop the rest.", "why": "A small fault should not cost you the morning report."}, {"id": "T29", "batch": "K. Reliability", "title": "Daily schedule", "needs": ["T28"], "when": "A report is there each morning", "status": "todo", "phase": "Phase 5: Daily use", "what": "Makes the agent run by itself every morning.", "why": "No need to remember to start it."}, {"id": "T30", "batch": "K. Reliability", "title": "One-week trial and style tuning", "needs": ["T24", "T29"], "when": "You read it 5 days in a row", "status": "todo", "phase": "Phase 5: Daily use", "what": "You use it for a week and we fine tune the writing and choices.", "why": "The final check that it is really useful."}], log=[], phase="All";
+const live=location.protocol.startsWith("http");
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const get=id=>tickets.find(t=>t.id===id);
+const waiting=t=>t.needs.filter(n=>get(n).status!=="done");
+const column=t=>t.status==="done"||t.status==="blocked"?t.status:waiting(t).length?"locked":t.status;
+const cols={todo:"Ready to start",doing:"In progress",locked:"Locked",blocked:"Blocked",done:"Done"};
+const names={todo:"To do",doing:"In progress",done:"Done",blocked:"Blocked"};
+
+function draw(){
+  const done=tickets.filter(t=>t.status==="done").length;
+  $("sum").textContent=done+" of "+tickets.length+" tickets done";
+  $("bar").max=tickets.length;$("bar").value=done;
+  $("nav").replaceChildren(...["All",...new Set(tickets.map(t=>t.phase))].map(p=>{
+    const b=el("button",p);b.setAttribute("aria-pressed",p===phase);b.onclick=()=>{phase=p;draw()};return b}));
+  $("board").replaceChildren(...Object.entries(cols).map(([key,name])=>{
+    const list=tickets.filter(t=>column(t)===key&&(phase==="All"||t.phase===phase));
+    const s=el("section",null,"col glass "+key);s.append(el("h3",name+" ("+list.length+")"));
+    for(const t of list){
+      const a=el("button",null,"card"+(key==="locked"?" locked":""));
+      a.append(el("b",t.id),document.createTextNode(t.title));
+      a.append(el("small",key==="locked"?"Waiting for "+waiting(t).join(", "):"Batch "+t.batch));
+      a.onclick=()=>open_(t.id);s.append(a)}
+    return s}));
+  $("log").replaceChildren(...(log.length?log.slice().reverse().map(r=>el("div",r[0]+"  "+r[1]+" → "+(names[r[2]]||r[2]))):[el("small","Nothing yet.")]));
+}
+
+function open_(id,message){
+  const t=get(id),box=$("box"),w=waiting(t);
+  const part=(h,text)=>[el("h4",h),el("p",text)];
+  const label=n=>n+" "+get(n).title+(get(n).status==="done"?" (done)":"");
+  const unlocks=tickets.filter(x=>x.needs.includes(id)).map(x=>x.id);
+  const nav=el("nav");
+  for(const [key,name] of Object.entries(names)){
+    const b=el("button",name);b.setAttribute("aria-pressed",t.status===key);
+    b.disabled=!live||(w.length>0&&(key==="doing"||key==="done"));
+    b.onclick=()=>change(id,key);nav.append(b)}
+  const close=el("button","Close");close.onclick=()=>box.close();
+  box.replaceChildren(el("h3",t.id+": "+t.title),el("small",t.phase+" · Batch "+t.batch),
+    ...part("What it does",t.what),...part("Why it matters",t.why),...part("Done when",t.when),
+    ...part("Needs first",t.needs.map(label).join("; ")||"Nothing. It can start any time."),
+    ...part("Unlocks",unlocks.map(label).join("; ")||"Nothing else waits on it."),
+    el("h4",w.length?"Locked until "+w.join(", ")+" is done":"Set status"),nav,el("p",message||""),close);
+  box.lastChild.previousSibling.id="msg";
+  if(!box.open)box.showModal();
+}
+
+async function change(id,status){
+  try{
+    const r=await fetch("/status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status})});
+    const d=await r.json();tickets=d.tickets;log=d.log;draw();open_(id,d.error||"Saved.");
+  }catch(e){open_(id,"Not saved. Is the tracker server still running?")}
+}
+
+$("mode").textContent=live?"Changes are saved to TRACKER.md.":"Read-only copy. To mark tickets, run: python build_tracker.py --serve";
+const root=document.documentElement;
+const label=()=>{const dark=root.dataset.theme==="dark",name="Switch to "+(dark?"light":"dark")+" mode";
+  $("theme").textContent=dark?"☀️":"🌙";$("theme").title=name;$("theme").setAttribute("aria-label",name)};
+$("theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
+  try{localStorage.setItem("theme",root.dataset.theme)}catch(e){}label()};
+label();
+draw();
+</script></body></html>

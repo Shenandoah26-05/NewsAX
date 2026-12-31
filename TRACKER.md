@@ -1,0 +1,85 @@
+# Morning Insights Agent: Tracker
+
+References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
+
+**Status:** ⬜ To do · 🟨 In progress · ✅ Done · ⛔ Blocked
+
+## Progress
+
+| Phase | Done | Total |
+|---|---|---|
+| 1. Basic flow | 0 | 8 |
+| 2. Pick and read well | 0 | 7 |
+| 3. Your reactions | 0 | 5 |
+| 4. Learning | 0 | 5 |
+| 5. Daily use | 0 | 5 |
+| **All** | **0** | **30** |
+
+**Next up:** Batch A (T01, T02, T03)
+
+## How we work
+
+1. Take one batch: tickets on the same concept, done together.
+2. Mark them 🟨, build, then check each "Done when".
+3. Mark them ✅ with the date, update Progress and Next up, and add a line to the Log.
+4. To mark tickets on the website, run `python build_tracker.py --serve`. After editing this file by hand, run `python build_tracker.py`.
+
+## Phase 1: Basic flow
+
+| ID | Batch | Ticket | Needs | Done when | Status |
+|---|---|---|---|---|---|
+| T01 | A. Setup | Project skeleton and config file | - | A command runs and reads the config | ⬜ |
+| T02 | A. Setup | LLM layer: Ollama + OpenRouter | T01 | The same prompt returns valid JSON from both | ⬜ |
+| T03 | A. Setup | SQLite tables and seen list | T01 | A saved item is recognised the second time | ⬜ |
+| T04 | B. Sources | arXiv fetcher | T01 | Returns recent papers for one query | ⬜ |
+| T05 | B. Sources | Blog RSS fetcher and text cleaning | T01 | Returns clean article text from 3 blogs | ⬜ |
+| T06 | B. Sources | Remove duplicates | T03, T04, T05 | A second run adds no repeats | ⬜ |
+| T07 | C. First report | `profile.yaml`, embeddings and similarity rank | T06 | On-topic items come out on top | ⬜ |
+| T08 | C. First report | LangGraph flow that writes `report.md` | T07 | One command runs start to finish | ⬜ |
+
+## Phase 2: Pick and read well
+
+| ID | Batch | Ticket | Needs | Done when | Status |
+|---|---|---|---|---|---|
+| T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | ⬜ |
+| T10 | D. Ranking | LLM scoring, threshold and top 8 | T02, T09 | You agree with most of the top 8 | ⬜ |
+| T11 | D. Ranking | Compare models on the labelled set | T10 | A default model is chosen | ⬜ |
+| T12 | E. Facts | Split articles into chunks within the budget | T02, T08 | No call goes over 64k | ⬜ |
+| T13 | E. Facts | Fact extraction, up to 4 per article | T10, T12 | Each fact has a quote | ⬜ |
+| T14 | E. Facts | Quote check | T13 | A fake quote is dropped | ⬜ |
+| T15 | E. Facts | Store articles and facts | T03, T14 | Each fact traces back to its source | ⬜ |
+
+## Phase 3: Your reactions
+
+| ID | Batch | Ticket | Needs | Done when | Status |
+|---|---|---|---|---|---|
+| T16 | F. Writing | Synthesizer: themes, sections and summary | T15 | Every line links to a source | ⬜ |
+| T17 | F. Writing | Style guide from your writing preferences (needs your input) | T16 | You like how it reads | ⬜ |
+| T18 | G. Web and feedback | Report web page (FastAPI + HTMX), HTML escaped | T16 | The report opens in a browser | ⬜ |
+| T19 | G. Web and feedback | Thumbs, notes, "more like this", "stop showing" | T18 | Buttons work on every line | ⬜ |
+| T20 | G. Web and feedback | Save feedback to SQLite | T19 | Feedback is still there after a restart | ⬜ |
+
+## Phase 4: Learning
+
+| ID | Batch | Ticket | Needs | Done when | Status |
+|---|---|---|---|---|---|
+| T21 | H. Memory | Mem0 learns preferences from your notes | T20 | A note shows up as a preference | ⬜ |
+| T22 | H. Memory | Store past facts in Qdrant | T15 | A search returns related facts | ⬜ |
+| T23 | H. Memory | Link today's news to past reports | T16, T22 | The report mentions a real earlier item | ⬜ |
+| T24 | I. Adapting | Feedback changes ranking and filters, with fade-out | T20, T21 | A thumbs down lowers similar items | ⬜ |
+| T25 | I. Adapting | Queries use preferences, plus 1 or 2 exploratory | T21 | Queries change after feedback | ⬜ |
+
+## Phase 5: Daily use
+
+| ID | Batch | Ticket | Needs | Done when | Status |
+|---|---|---|---|---|---|
+| T26 | J. More sources | Substack and OpenAlex | T08 | Both show up in candidates | ⬜ |
+| T27 | J. More sources | Reddit (optional): check what is allowed first | T08 | Added, or dropped with a reason | ⬜ |
+| T28 | K. Reliability | Resume from checkpoint; one bad source doesn't stop the run | T08 | A forced failure recovers | ⬜ |
+| T29 | K. Reliability | Daily schedule | T28 | A report is there each morning | ⬜ |
+| T30 | K. Reliability | One-week trial and style tuning | T24, T29 | You read it 5 days in a row | ⬜ |
+
+## Log
+
+| Date | Tickets | Notes |
+|---|---|---|
