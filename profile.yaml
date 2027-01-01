@@ -1,12 +1,13 @@
-# Your interests. This is a sample: edit it to match what you care about.
+# Your interests. Edit this to match what you care about.
 # This file is in a public repository, so leave out anything private.
 
 # one short sentence per topic works better than a single word
 topics:
+  - the latest trends in technology
+  - new developments and trends in large language models (LLMs)
   - AI agents built on language models that plan and use tools
   - long-term memory for AI agents
   - running small language models locally on a personal computer
-  - retrieving and ranking information for language models
 
 # items whose link contains one of these get a small boost
 publications:

@@ -32,7 +32,7 @@ model = "all-minilm"
 [sources]
 # how far back to look, and what to search arXiv for
 days = 7
-arxiv_queries = ["language model agents", "agent memory"]
+arxiv_queries = ["large language models", "language model agents", "agent memory"]
 blogs = [
     "https://simonwillison.net/atom/everything/",
     "https://huggingface.co/blog/feed.xml",
