@@ -52,6 +52,15 @@ class ScoreTest(unittest.TestCase):
             score.score({**CONFIG, "llm": {"scoring": {"provider": "ollama", "model": "x"}}},
                         self.db, PROFILE, self.candidates, [])
 
+    def test_places_are_held_for_blog_posts(self):
+        now = datetime.now(timezone.utc)
+        for n in range(3):
+            db.save_if_new(self.db, Document(f"https://p.com/{n}", f"Paper {n}", f"p{n}", "arxiv", now))
+        passed = [(5.0, "Paper 0", "https://p.com/0", ""), (4.9, "Paper 1", "https://p.com/1", ""),
+                  (4.8, "Paper 2", "https://p.com/2", ""), (3.1, "Great", "https://e.com/Great", "")]
+        self.assertEqual([t for _, t, _, _ in score.pick(self.db, passed, 3, 1)], ["Paper 0", "Paper 1", "Great"])
+        self.assertEqual(len(score.pick(self.db, passed[:3], 3, 1)), 3)  # no posts: papers fill up
+
 
 if __name__ == "__main__":
     unittest.main()
