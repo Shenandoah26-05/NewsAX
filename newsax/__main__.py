@@ -4,7 +4,8 @@ python -m newsax arxiv "QUERY"              list recent arXiv papers
 python -m newsax blogs                      list recent blog posts
 python -m newsax collect                    fetch everything and keep only new items
 python -m newsax rank                       sort stored items by your interests
-python -m newsax run                        collect, rank and write today's report"""
+python -m newsax run                        collect, rank and write today's report
+python -m newsax evaluate                   compare the ranking with labels.csv"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
@@ -61,6 +62,15 @@ def main(args):
         elif args == ["run"]:
             from .flow import run
             print(f"Report written: {run(config)['report']}")
+        elif args == ["evaluate"]:
+            from .evaluate import evaluate
+            from .rank import load_profile
+            connection = connect(config["paths"]["database"])
+            wanted, by_similarity, by_model = evaluate(config, connection, load_profile())
+            connection.close()
+            print(f"Of the {wanted} articles you marked 'read', found in each method's top {wanted}:")
+            print(f"  similarity only  {by_similarity}")
+            print(f"  model scoring    {by_model}")
         else:
             sys.exit(__doc__)
     except ConfigError as e:

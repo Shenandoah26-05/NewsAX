@@ -24,6 +24,12 @@ CREATE TABLE IF NOT EXISTS articles (
     body      TEXT,
     score     REAL
 );
+CREATE TABLE IF NOT EXISTS scores (
+    url    TEXT NOT NULL,
+    key    TEXT NOT NULL,  -- which model, topics and prompt produced the answer
+    answer TEXT NOT NULL,
+    PRIMARY KEY (url, key)
+);
 CREATE TABLE IF NOT EXISTS facts (
     id         INTEGER PRIMARY KEY,
     article_id INTEGER NOT NULL REFERENCES articles (id),

@@ -43,7 +43,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 |---|---|---|---|---|---|
 | T31 | D. Ranking | Live test of OpenRouter (later) | T02 | The same test prompt returns valid JSON from OpenRouter | ⬜ |
 | T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | ✅ 2027-01-01 |
-| T10 | D. Ranking | LLM scoring, threshold and top 8 | T02, T09 | You agree with most of the top 8 | ⬜ |
+| T10 | D. Ranking | LLM scoring, threshold and top 8 | T02, T09 | You agree with most of the top 8 | 🟨 |
 | T11 | D. Ranking | Compare models on the labelled set | T10 | A default model is chosen | ⬜ |
 | T12 | E. Facts | Split articles into chunks within the budget | T02, T08 | No call goes over 64k | ⬜ |
 | T13 | E. Facts | Fact extraction, up to 4 per article | T10, T12 | Each fact has a quote | ⬜ |
@@ -97,3 +97,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T09 | done |
 | 2027-01-01 | T28 | done |
 | 2027-01-01 | T02 | done |
+| 2027-01-01 | T10 | doing |

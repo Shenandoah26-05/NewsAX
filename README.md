@@ -9,7 +9,8 @@ An agent that collects new research and blog posts, picks what matters to you, a
 
 ## Run
 
-`python -m newsax run` does everything and writes `reports/report-DATE.md`. Ollama must be running with the `all-minilm` model.
+`python -m newsax run` does everything and writes `reports/report-DATE.md`. Ollama must be running with the `all-minilm` and `llama3.2` models.
+`python -m newsax evaluate` checks the ranking against your marks in `labels.csv`.
 
 Needs Python 3.11 or newer. Settings are in `config.toml`.
 
