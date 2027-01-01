@@ -5,6 +5,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from .chunk import estimate_tokens
+
 OLLAMA_URL = "http://localhost:11434/api/chat"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
@@ -44,6 +46,9 @@ def ask_json(provider, model, prompt, schema, budget):
     """Returns the model's answer as a dict that has the schema's required keys."""
     if not model:
         raise LLMError("No model set. Fill in 'model' in config.toml.")
+    size = estimate_tokens(prompt) + budget["output"]
+    if size > budget["context"]:
+        raise LLMError(f"Call needs about {size} tokens, over the limit of {budget['context']}.")
     messages = [{"role": "user", "content": prompt}]
 
     if provider == "ollama":

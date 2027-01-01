@@ -9,13 +9,13 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | Phase | Done | Total |
 |---|---|---|
 | 1. Basic flow | 8 | 8 |
-| 2. Pick and read well | 1 | 8 |
+| 2. Pick and read well | 2 | 8 |
 | 3. Your reactions | 0 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 2 | 5 |
-| **All** | **11** | **31** |
+| **All** | **12** | **31** |
 
-**Next up:** T31, T10, T12, T27, T29
+**Next up:** T31, T10, T27, T29
 
 ## How we work
 
@@ -45,7 +45,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | ✅ 2027-01-01 |
 | T10 | D. Ranking | LLM scoring, threshold and top 8 | T02, T09 | You agree with most of the top 8 | 🟨 |
 | T11 | D. Ranking | Compare models on the labelled set | T10 | A default model is chosen | ⬜ |
-| T12 | E. Facts | Split articles into chunks within the budget | T02, T08 | No call goes over 64k | ⬜ |
+| T12 | E. Facts | Split articles into chunks within the budget | T02, T08 | No call goes over 64k | ✅ 2027-01-01 |
 | T13 | E. Facts | Fact extraction, up to 4 per article | T10, T12 | Each fact has a quote | ⬜ |
 | T14 | E. Facts | Quote check | T13 | A fake quote is dropped | ⬜ |
 | T15 | E. Facts | Store articles and facts | T03, T14 | Each fact traces back to its source | ⬜ |
@@ -99,3 +99,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T02 | done |
 | 2027-01-01 | T10 | doing |
 | 2027-01-01 | T26 | done |
+| 2027-01-01 | T12 | done |
