@@ -3,6 +3,7 @@ from itertools import zip_longest
 
 from .chunk import chunk
 from .llm import ask_json
+from .quote import quote_in_text
 
 SCHEMA = {
     "type": "object",
@@ -39,7 +40,8 @@ def extract(config, title, body):
         facts = answer["facts"] if isinstance(answer["facts"], list) else []
         per_chunk.append([
             {"fact": f["fact"].strip(), "quote": f["quote"].strip()} for f in facts
-            if isinstance(f, dict) and all(isinstance(f.get(k), str) and f[k].strip() for k in ("fact", "quote"))])
+            if isinstance(f, dict) and all(isinstance(f.get(k), str) and f[k].strip() for k in ("fact", "quote"))
+            and quote_in_text(f["quote"], body)])
 
     # take turns between pieces, so the first piece does not fill every place
     picked = []

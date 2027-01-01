@@ -5,11 +5,11 @@ from newsax import extract
 
 CONFIG = {"llm": {"extraction": {"provider": "ollama", "model": "m"}},
           "ranking": {"facts_per_article": 4, "chunk_tokens": 10, "max_chunks": 3}}
-LONG = "\n".join(f"Paragraph number {n} here." for n in range(9))  # one piece per paragraph
+LONG = "\n".join(f"This is quote number {n}." for n in range(9))  # one piece per paragraph
 
 
 def fact(n):
-    return {"fact": f"fact {n}", "quote": f"quote {n}"}
+    return {"fact": f"fact {n}", "quote": f"This is quote number {n}."}
 
 
 class ExtractTest(unittest.TestCase):
@@ -23,7 +23,12 @@ class ExtractTest(unittest.TestCase):
     def test_facts_without_a_quote_are_dropped(self):
         answer = {"facts": [{"fact": "no quote", "quote": "  "}, {"fact": "none"}, "text", fact(1)]}
         with mock.patch.object(extract, "ask_json", return_value=answer):
-            self.assertEqual(extract.extract(CONFIG, "t", "Short."), [fact(1)])
+            self.assertEqual(extract.extract(CONFIG, "t", "This is quote number 1."), [fact(1)])
+
+    def test_a_fake_quote_is_dropped(self):
+        answer = {"facts": [fact(1), {"fact": "made up", "quote": "Nobody ever wrote this sentence."}]}
+        with mock.patch.object(extract, "ask_json", return_value=answer):
+            self.assertEqual(extract.extract(CONFIG, "t", "This is quote number 1."), [fact(1)])
 
 
 if __name__ == "__main__":
