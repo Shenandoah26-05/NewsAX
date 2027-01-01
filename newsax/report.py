@@ -1,30 +1,41 @@
-"""Writes the plain Markdown report."""
+"""Writes the Markdown report."""
 import re
-
-PREVIEW = 300  # characters of each article shown in the report
 
 
 def _plain(text):
-    """Text from the web, on one line and unable to form Markdown links or HTML."""
+    """Text from the web or a model, on one line and unable to form Markdown links or HTML."""
     return re.sub(r"([\\`*_\[\]<>#|])", r"\\\1", " ".join((text or "").split()))
 
 
-def _preview(body):
-    text = " ".join((body or "").split())
-    return text if len(text) <= PREVIEW else text[:PREVIEW].rsplit(" ", 1)[0] + "..."
+def _link(url):
+    return "<" + url.replace(" ", "%20").replace("<", "%3C").replace(">", "%3E") + ">"
 
 
-def render(items, date, errors=()):
-    """`items` are (score, title, url, source, published, body[, reason]), best first."""
+def render(report, facts, articles, date, errors=()):
+    """`articles` are (score, title, url, reason), best first. Sources are numbered in that order."""
+    by_id = {f["id"]: f for f in facts}
+    number = {url: n for n, (_, _, url, _) in enumerate(articles, 1)}
+
+    def line(item, quotes):
+        urls = dict.fromkeys(by_id[i]["url"] for i in item["ids"])
+        cites = " ".join(f"[\\[{number[u]}\\]]({_link(u)})" for u in urls)
+        out = [f"- {_plain(item['text'])} {cites}"]
+        if quotes:
+            out += [f"  > \"{_plain(by_id[i]['quote'])}\"\n" for i in item["ids"]]
+        return out
+
     lines = [f"# Morning report, {date}", ""]
-    if not items:
+    if not articles:
         lines += ["Nothing new that matches your topics.", ""]
-    for number, (score, title, url, source, published, body, *reason) in enumerate(items, 1):
-        link = url.replace(" ", "%20").replace("<", "%3C").replace(">", "%3E")
-        lines += [f"## {number}. {_plain(title)}", "",
-                  f"{source}, {published[:10]}, score {score:.2f}: <{link}>", "",
-                  *([f"*Why:* {_plain(reason[0])}", ""] if reason else []),
-                  _plain(_preview(body)), ""]
+    if report["summary"]:
+        lines += ["## In short", ""]
+        lines += [x for item in report["summary"] for x in line(item, False)] + [""]
+    for section in report["sections"]:
+        lines += [f"## {_plain(section['theme'])}", ""]
+        lines += [x for item in section["lines"] for x in line(item, True)] + [""]
+    if articles:
+        lines += ["## Sources", ""]
+        lines += [f"{number[url]}. {_plain(title)} {_link(url)}" for _, title, url, _ in articles] + [""]
     if errors:
         lines += ["---", "", "Problems during this run:", ""]
         lines += [f"- {_plain(e)}" for e in errors] + [""]
