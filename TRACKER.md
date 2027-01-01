@@ -8,14 +8,14 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | Phase | Done | Total |
 |---|---|---|
-| 1. Basic flow | 7 | 8 |
-| 2. Pick and read well | 1 | 7 |
+| 1. Basic flow | 8 | 8 |
+| 2. Pick and read well | 1 | 8 |
 | 3. Your reactions | 0 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 1 | 5 |
-| **All** | **9** | **30** |
+| **All** | **10** | **31** |
 
-**Next up:** T02, T26, T27, T29
+**Next up:** T31, T10, T12, T26, T27, T29
 
 ## How we work
 
@@ -29,7 +29,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
 | T01 | A. Setup | Project skeleton and config file | - | A command runs and reads the config | ✅ 2027-01-01 |
-| T02 | A. Setup | LLM layer: Ollama + OpenRouter | T01 | The same prompt returns valid JSON from both | 🟨 |
+| T02 | A. Setup | LLM layer (tested with Ollama) | T01 | A test prompt returns valid JSON from Ollama | ✅ 2027-01-01 |
 | T03 | A. Setup | SQLite tables and seen list | T01 | A saved item is recognised the second time | ✅ 2027-01-01 |
 | T04 | B. Sources | arXiv fetcher | T01 | Returns recent papers for one query | ✅ 2027-01-01 |
 | T05 | B. Sources | Blog RSS fetcher and text cleaning | T01 | Returns clean article text from 3 blogs | ✅ 2027-01-01 |
@@ -41,6 +41,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
+| T31 | D. Ranking | Live test of OpenRouter (later) | T02 | The same test prompt returns valid JSON from OpenRouter | ⬜ |
 | T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | ✅ 2027-01-01 |
 | T10 | D. Ranking | LLM scoring, threshold and top 8 | T02, T09 | You agree with most of the top 8 | ⬜ |
 | T11 | D. Ranking | Compare models on the labelled set | T10 | A default model is chosen | ⬜ |
@@ -95,3 +96,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T09 | doing |
 | 2027-01-01 | T09 | done |
 | 2027-01-01 | T28 | done |
+| 2027-01-01 | T02 | done |
