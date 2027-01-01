@@ -9,6 +9,13 @@ topics:
   - long-term memory for AI agents
   - running small language models locally on a personal computer
 
+# how you like the report written; edit freely
+style:
+  - bullet points, one idea in each
+  - plain, everyday words
+  - say what is new and why it matters
+  - no hype words such as "groundbreaking" or "significant breakthrough"
+
 # items whose link contains one of these get a small boost
 publications:
   - magazine.sebastianraschka.com

@@ -21,7 +21,8 @@ def render(report, facts, articles, date, errors=()):
         cites = " ".join(f"[\\[{number[u]}\\]]({_link(u)})" for u in urls)
         out = [f"- {_plain(item['text'])} {cites}"]
         if quotes:
-            out += [f"  > \"{_plain(by_id[i]['quote'])}\"\n" for i in item["ids"]]
+            quoted = dict.fromkeys(by_id[i]["quote"] for i in item["ids"])
+            out += [f"  > \"{_plain(q)}\"\n" for q in quoted]
         return out
 
     lines = [f"# Morning report, {date}", ""]

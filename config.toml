@@ -51,9 +51,9 @@ blogs = [
 
 [ranking]
 candidates = 60
-top_k = 8
+top_k = 12
 # places in the report held for blog posts (used only if enough of them pass the threshold)
-blog_slots = 3
+blog_slots = 4
 # articles the model scores below this (1 to 5) are left out
 threshold = 3.0
 facts_per_article = 4
