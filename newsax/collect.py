@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta, timezone
 
 from .db import save_if_new
-from .sources import arxiv, blogs
+from .sources import arxiv, blogs, openalex
 
 
 def collect(config, db):
@@ -16,6 +16,11 @@ def collect(config, db):
             documents += arxiv.fetch(query, since)
         except Exception as e:
             errors.append(f"arXiv '{query}': {e}")
+    for query in sources.get("openalex_queries", []):
+        try:
+            documents += openalex.fetch(query, since)
+        except Exception as e:
+            errors.append(f"OpenAlex '{query}': {e}")
     for feed in sources["blogs"]:
         try:
             documents += blogs.fetch("", since, [feed], errors=errors)

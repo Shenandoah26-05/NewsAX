@@ -33,10 +33,20 @@ model = "all-minilm"
 # how far back to look, and what to search arXiv for
 days = 7
 arxiv_queries = ["large language models", "language model agents", "agent memory"]
+# OpenAlex stands in for Google Scholar
+openalex_queries = ["large language models", "language model agents"]
+# blogs, Substacks and technology news
 blogs = [
     "https://simonwillison.net/atom/everything/",
     "https://huggingface.co/blog/feed.xml",
     "https://magazine.sebastianraschka.com/feed",
+    "https://www.interconnects.ai/feed",
+    "https://www.latent.space/feed",
+    "https://importai.substack.com/feed",
+    "https://lilianweng.github.io/index.xml",
+    "https://techcrunch.com/category/artificial-intelligence/feed/",
+    "https://arstechnica.com/ai/feed/",
+    "https://www.technologyreview.com/topic/artificial-intelligence/feed",
 ]
 
 [ranking]

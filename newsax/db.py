@@ -99,6 +99,10 @@ def mark_seen(db, url, text=None):
 
 def save_if_new(db, document):
     """Stores a Document unless it was seen before. Returns True if it was stored."""
+    # OpenAlex often lists a paper we already have under a different link
+    if document.source == "openalex" and db.execute(
+            "SELECT 1 FROM articles WHERE lower(title) = lower(?)", (document.title,)).fetchone():
+        return False
     with db:  # one transaction, so an item is never marked seen without being stored
         if not _mark(db, document.url, document.text):
             return False
