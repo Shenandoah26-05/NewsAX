@@ -70,5 +70,15 @@ def score(config, db, profile, candidates, errors):
     # equal scores are settled by similarity
     results.sort(reverse=True)
     ranking = config["ranking"]
-    return [(total, title, url, reason) for total, _, title, url, reason in results
-            if total >= ranking["threshold"]][:ranking["top_k"]]
+    passed = [(total, title, url, reason) for total, _, title, url, reason in results
+              if total >= ranking["threshold"]]
+    return pick(db, passed, ranking["top_k"], ranking.get("blog_slots", 0))
+
+
+def pick(db, passed, top_k, blog_slots):
+    """The best `top_k`, holding up to `blog_slots` places for blog posts. Keeps best-first order."""
+    blogs = {url for url, in db.execute("SELECT url FROM articles WHERE source = 'blog'")}
+    held = [item for item in passed if item[2] in blogs][:min(blog_slots, top_k)]
+    rest = [item for item in passed if item not in held][:top_k - len(held)]
+    chosen = held + rest
+    return [item for item in passed if item in chosen]

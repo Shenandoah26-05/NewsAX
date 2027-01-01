@@ -48,7 +48,7 @@ def _mentions(text, phrases):
 def rank(config, db, profile):
     """Scores recent articles, saves the scores and returns the best as (score, title, url)."""
     since = (datetime.now(timezone.utc) - timedelta(days=config["sources"]["days"])).isoformat()
-    rows = db.execute("SELECT id, title, url, body FROM articles WHERE published >= ?", (since,)).fetchall()
+    rows = db.execute("SELECT id, title, url, body, source FROM articles WHERE published >= ?", (since,)).fetchall()
     rows_kept = [r for r in rows if not _mentions(f"{r[1]} {r[3]}", profile["avoid"])]
     with db:  # scores from an earlier profile must not linger
         db.execute("UPDATE articles SET score = NULL")
@@ -58,10 +58,10 @@ def rank(config, db, profile):
     model = config["embeddings"]["model"]
     topics = embed(model, profile["topics"])
     # title and opening lines are enough to tell what an article is about
-    articles = embed(model, [f"{title}. {(body or '')[:1000]}" for _, title, _, body in rows_kept])
+    articles = embed(model, [f"{title}. {(body or '')[:1000]}" for _, title, _, body, _ in rows_kept])
 
     scored = []
-    for (article_id, title, url, _), vector in zip(rows_kept, articles):
+    for (article_id, title, url, _, _), vector in zip(rows_kept, articles):
         score = max(cosine(vector, t) for t in topics)
         if any(p.lower() in url.lower() for p in profile["publications"]):
             score += BOOST
@@ -69,4 +69,10 @@ def rank(config, db, profile):
     scored.sort(reverse=True)
     with db:
         db.executemany("UPDATE articles SET score = ? WHERE id = ?", [(s, i) for s, i, _, _ in scored])
-    return [(s, title, url) for s, _, title, url in scored[:config["ranking"]["candidates"]]]
+    best = scored[:config["ranking"]["candidates"]]
+    # papers far outnumber posts, so also pass on the closest posts for each reserved blog place
+    blog_ids = {r[0] for r in rows_kept if r[4] == "blog"}
+    spare = 3 * config["ranking"].get("blog_slots", 0)
+    closest_posts = [x for x in scored if x[1] in blog_ids][:spare]
+    best += [x for x in closest_posts if x not in best]
+    return [(s, title, url) for s, _, title, url in best]
