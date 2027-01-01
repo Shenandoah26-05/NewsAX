@@ -50,7 +50,7 @@ blogs = [
 ]
 
 [ranking]
-candidates = 40
+candidates = 60
 top_k = 8
 # places in the report held for blog posts (used only if enough of them pass the threshold)
 blog_slots = 3
