@@ -5,7 +5,8 @@ python -m newsax blogs                      list recent blog posts
 python -m newsax collect                    fetch everything and keep only new items
 python -m newsax rank                       sort stored items by your interests
 python -m newsax run                        collect, rank and write today's report
-python -m newsax evaluate                   compare the ranking with labels.csv"""
+python -m newsax evaluate                   compare the ranking with labels.csv
+python -m newsax facts                      pull facts from today's best articles"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
@@ -71,6 +72,18 @@ def main(args):
             print(f"Of the {wanted} articles you marked 'read', found in each method's top {wanted}:")
             print(f"  similarity only  {by_similarity}")
             print(f"  model scoring    {by_model}")
+        elif args == ["facts"]:
+            from .extract import extract
+            from .rank import load_profile, rank
+            from .score import score
+            connection = connect(config["paths"]["database"])
+            profile, errors = load_profile(), []
+            for _, title, url, _ in score(config, connection, profile, rank(config, connection, profile), errors):
+                body = connection.execute("SELECT body FROM articles WHERE url = ?", (url,)).fetchone()[0]
+                print(f"\n{title}")
+                for item in extract(config, title, body):
+                    print(f"  - {item['fact']}\n    \"{item['quote']}\"")
+            connection.close()
         else:
             sys.exit(__doc__)
     except ConfigError as e:

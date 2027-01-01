@@ -59,3 +59,5 @@ threshold = 3.0
 facts_per_article = 4
 # size of each article piece sent to the model; the budget allows more, but large calls are very slow locally
 chunk_tokens = 3000
+# only this many pieces of each article are read for facts
+max_chunks = 3
