@@ -57,3 +57,5 @@ blog_slots = 3
 # articles the model scores below this (1 to 5) are left out
 threshold = 3.0
 facts_per_article = 4
+# size of each article piece sent to the model; the budget allows more, but large calls are very slow locally
+chunk_tokens = 3000
