@@ -1,6 +1,7 @@
 {
 "T01":["Creates the empty project: folders and one settings file, plus a command that reads it.","It is the foundation. Every other piece of code lives inside it."],
-"T02":["Builds one doorway to the AI models, whether they run on your computer (Ollama) or online (OpenRouter).","We can switch models by changing a setting instead of rewriting code."],
+"T02":["Builds one doorway to the AI models. It is tested with models on your computer (Ollama); online models are tested in T31.","We can switch models by changing a setting instead of rewriting code."],
+"T31":["Tries the online model service (OpenRouter) with a real key.","The code is written but has only been tried with a pretend reply. Nothing else waits on this."],
 "T03":["Creates a small database, including a list of every article we have already seen.","The agent does not show you the same article twice."],
 "T04":["Writes the part that collects new research papers from arXiv, a free library of papers.","This is our first source of news."],
 "T05":["Collects new posts from blogs and strips away menus and ads, leaving the text.","Much useful news appears on blogs before anywhere else."],
