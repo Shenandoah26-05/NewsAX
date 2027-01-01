@@ -9,13 +9,13 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | Phase | Done | Total |
 |---|---|---|
 | 1. Basic flow | 8 | 8 |
-| 2. Pick and read well | 5 | 8 |
+| 2. Pick and read well | 6 | 8 |
 | 3. Your reactions | 0 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 2 | 5 |
-| **All** | **15** | **31** |
+| **All** | **16** | **31** |
 
-**Next up:** T31, T11, T15, T27, T29
+**Next up:** T31, T11, T16, T22, T27, T29
 
 ## How we work
 
@@ -48,7 +48,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T12 | E. Facts | Split articles into chunks within the budget | T02, T08 | No call goes over 64k | ✅ 2027-01-01 |
 | T13 | E. Facts | Fact extraction, up to 4 per article | T10, T12 | Each fact has a quote | ✅ 2027-01-01 |
 | T14 | E. Facts | Quote check | T13 | A fake quote is dropped | ✅ 2027-01-01 |
-| T15 | E. Facts | Store articles and facts | T03, T14 | Each fact traces back to its source | ⬜ |
+| T15 | E. Facts | Store articles and facts | T03, T14 | Each fact traces back to its source | ✅ 2027-01-01 |
 
 ## Phase 3: Your reactions
 
@@ -104,3 +104,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T13 | doing |
 | 2027-01-01 | T13 | done |
 | 2027-01-01 | T14 | done |
+| 2027-01-01 | T15 | done |
