@@ -21,18 +21,38 @@ class SynthesizeTest(unittest.TestCase):
             {"themes": [{"name": "Agents", "ids": [1, 2, 2, 99]}]},   # fact 3 forgotten, 99 made up
             {"lines": [{"text": "One.", "ids": [1]}, {"text": "No source.", "ids": [99]}]},  # fact 2 forgotten
             {"lines": []},
-            {"lines": [{"text": "Big news.", "ids": [1]}, {"text": "Invented.", "ids": []}]})
+            {"lines": [{"text": "Invented.", "ids": []}, {"text": "Big news.", "ids": [1]}]},
+            {"lines": [{"text": "Other news.", "ids": [3]}]})
         self.assertEqual([s["theme"] for s in report["sections"]], ["Agents", "Also worth knowing"])
         lines = [x for s in report["sections"] for x in s["lines"]]
         self.assertEqual([x["text"] for x in lines], ["One.", "Fact 2.", "Fact 3."])
-        self.assertEqual([x["text"] for x in report["summary"]], ["Big news."])
-        self.assertEqual(len({x["id"] for x in lines + report["summary"]}), 4)
+        self.assertEqual([x["text"] for x in report["summary"]], ["Big news.", "Other news."])
+        self.assertEqual(len({x["id"] for x in lines + report["summary"]}), 5)
 
         text = render(report, FACTS, ARTICLES, "2027-01-01")
         for line in text.split("## Sources")[0].splitlines():
             if line.startswith("- "):
                 self.assertIn("](<https://e.com/", line)
         self.assertIn('> "Quote 2."', text)
+
+    def test_a_failed_model_call_still_gives_a_report(self):
+        with mock.patch.object(synthesize, "ask_json", side_effect=synthesize.LLMError("cut off")):
+            report = synthesize.synthesize(CONFIG, FACTS)
+        self.assertEqual([x["text"] for s in report["sections"] for x in s["lines"]], ["Fact 1.", "Fact 2.", "Fact 3."])
+
+    def test_near_repeats_are_joined(self):
+        lines = [{"text": "Memory can be attacked by one prompt.", "ids": [1]},
+                 {"text": "Memory can be attacked with one prompt.", "ids": [2]},
+                 {"text": "Robots learn from people.", "ids": [3]}]
+        self.assertEqual([x["ids"] for x in synthesize.merge_repeats(lines)], [[1, 2], [3]])
+
+    def test_a_hedge_in_the_source_is_not_lost(self):
+        facts = [{"id": 1, "quote": "The app allegedly tracks users."}, {"id": 2, "quote": "It is fast."}]
+        lines = [{"text": "The app tracks users.", "ids": [1]}, {"text": "The app allegedly tracks.", "ids": [1]},
+                 {"text": "It is fast.", "ids": [2]}]
+        texts = [x["text"] for x in synthesize.keep_hedges(lines, facts)]
+        self.assertEqual(texts, ["Reported, not confirmed: The app tracks users.",
+                                 "The app allegedly tracks.", "It is fast."])
 
     def test_no_facts_means_no_model_calls(self):
         with mock.patch.object(synthesize, "ask_json") as ask:

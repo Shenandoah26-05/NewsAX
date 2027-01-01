@@ -17,7 +17,7 @@ BATCH = 32
 def load_profile(path=PROFILE):
     try:
         data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-        profile = {k: [str(v) for v in data.get(k) or []] for k in ("topics", "publications", "avoid")}
+        profile = {k: [str(v) for v in data.get(k) or []] for k in ("topics", "publications", "avoid", "style")}
     except (OSError, yaml.YAMLError, AttributeError, TypeError) as e:
         raise LLMError(f"Could not read {path}: {e}")
     if not profile["topics"]:

@@ -55,7 +55,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
 | T16 | F. Writing | Synthesizer: themes, sections and summary | T15 | Every line links to a source | ✅ 2027-01-01 |
-| T17 | F. Writing | Style guide from your writing preferences (needs your input) | T16 | You like how it reads | ⬜ |
+| T17 | F. Writing | Style guide from your writing preferences (needs your input) | T16 | You like how it reads | 🟨 |
 | T18 | G. Web and feedback | Report web page (FastAPI + HTMX), HTML escaped | T16 | The report opens in a browser | ⬜ |
 | T19 | G. Web and feedback | Thumbs, notes, "more like this", "stop showing" | T18 | Buttons work on every line | ⬜ |
 | T20 | G. Web and feedback | Save feedback to SQLite | T19 | Feedback is still there after a restart | ⬜ |
@@ -106,3 +106,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T14 | done |
 | 2027-01-01 | T15 | done |
 | 2027-01-01 | T16 | done |
+| 2027-01-01 | T17 | doing |

@@ -63,7 +63,7 @@ def build(config, checkpointer=None):
 
     def synthesize_step(state):
         print("Writing the report", flush=True)
-        return {"written": synthesize(config, state["facts"])}
+        return {"written": synthesize(config, state["facts"], load_profile()["style"])}
 
     def report_step(state):
         def save(db):  # kept with its line ids, for the web page and feedback
