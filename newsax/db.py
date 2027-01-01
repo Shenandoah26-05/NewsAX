@@ -36,6 +36,10 @@ CREATE TABLE IF NOT EXISTS facts (
     text       TEXT NOT NULL,
     quote      TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS extractions (
+    article_id INTEGER PRIMARY KEY REFERENCES articles (id),
+    key        TEXT NOT NULL  -- which model and settings produced the facts
+);
 CREATE TABLE IF NOT EXISTS reports (
     id      INTEGER PRIMARY KEY,
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,

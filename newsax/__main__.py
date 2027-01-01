@@ -73,15 +73,14 @@ def main(args):
             print(f"  similarity only  {by_similarity}")
             print(f"  model scoring    {by_model}")
         elif args == ["facts"]:
-            from .extract import extract
+            from .facts import facts_for
             from .rank import load_profile, rank
             from .score import score
             connection = connect(config["paths"]["database"])
             profile, errors = load_profile(), []
             for _, title, url, _ in score(config, connection, profile, rank(config, connection, profile), errors):
-                body = connection.execute("SELECT body FROM articles WHERE url = ?", (url,)).fetchone()[0]
-                print(f"\n{title}")
-                for item in extract(config, title, body):
+                print(f"\n{title}\n  {url}")
+                for item in facts_for(config, connection, url):
                     print(f"  - {item['fact']}\n    \"{item['quote']}\"")
             connection.close()
         else:
