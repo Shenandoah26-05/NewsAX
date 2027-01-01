@@ -10,12 +10,12 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 |---|---|---|
 | 1. Basic flow | 8 | 8 |
 | 2. Pick and read well | 6 | 8 |
-| 3. Your reactions | 0 | 5 |
+| 3. Your reactions | 1 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 2 | 5 |
-| **All** | **16** | **31** |
+| **All** | **17** | **31** |
 
-**Next up:** T31, T11, T16, T22, T27, T29
+**Next up:** T31, T11, T17, T18, T22, T27, T29
 
 ## How we work
 
@@ -54,7 +54,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
-| T16 | F. Writing | Synthesizer: themes, sections and summary | T15 | Every line links to a source | ⬜ |
+| T16 | F. Writing | Synthesizer: themes, sections and summary | T15 | Every line links to a source | ✅ 2027-01-01 |
 | T17 | F. Writing | Style guide from your writing preferences (needs your input) | T16 | You like how it reads | ⬜ |
 | T18 | G. Web and feedback | Report web page (FastAPI + HTMX), HTML escaped | T16 | The report opens in a browser | ⬜ |
 | T19 | G. Web and feedback | Thumbs, notes, "more like this", "stop showing" | T18 | Buttons work on every line | ⬜ |
@@ -105,3 +105,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T13 | done |
 | 2027-01-01 | T14 | done |
 | 2027-01-01 | T15 | done |
+| 2027-01-01 | T16 | done |
