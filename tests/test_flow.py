@@ -4,18 +4,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from newsax import collect, flow, rank
+from newsax import collect, flow, rank, score
 from newsax.report import render
 from newsax.sources import Document
 
 
+MARKS = {"relevance": 4, "novelty": 4, "frontier": 4, "linkage": 4, "reason": "fits"}
+
+
+@mock.patch.object(score, "ask_json", side_effect=lambda *a: dict(MARKS))
 class FlowTest(unittest.TestCase):
-    def test_one_call_goes_from_sources_to_report(self):
+    def test_one_call_goes_from_sources_to_report(self, _):
         post = Document("https://e.com/1", "Agent memory", "About agents.", "blog", datetime.now(timezone.utc))
         with tempfile.TemporaryDirectory() as folder:
             config = {"paths": {"database": f"{folder}/t.db", "reports": f"{folder}/reports"},
                       "sources": {"days": 7, "arxiv_queries": [], "blogs": ["feed"]},
-                      "ranking": {"candidates": 40, "top_k": 8}, "embeddings": {"model": "m"}}
+                      "ranking": {"candidates": 40, "top_k": 8, "threshold": 3.0}, "embeddings": {"model": "m"},
+                      "llm": {"scoring": {"provider": "ollama", "model": "m"}}}
             with mock.patch.object(collect.blogs, "fetch", return_value=[post]), \
                  mock.patch.object(rank, "embed", side_effect=lambda m, texts: [[1.0]] * len(texts)):
                 result = flow.run(config)
@@ -23,12 +28,13 @@ class FlowTest(unittest.TestCase):
         self.assertIn("## 1. Agent memory", text)
         self.assertIn("<https://e.com/1>", text)
 
-    def test_failed_run_continues_from_the_failed_step(self):
+    def test_failed_run_continues_from_the_failed_step(self, _):
         post = Document("https://e.com/1", "Agent memory", "About agents.", "blog", datetime.now(timezone.utc))
         with tempfile.TemporaryDirectory() as folder:
             config = {"paths": {"database": f"{folder}/t.db", "reports": f"{folder}/reports"},
                       "sources": {"days": 7, "arxiv_queries": [], "blogs": ["feed"]},
-                      "ranking": {"candidates": 40, "top_k": 8}, "embeddings": {"model": "m"}}
+                      "ranking": {"candidates": 40, "top_k": 8, "threshold": 3.0}, "embeddings": {"model": "m"},
+                      "llm": {"scoring": {"provider": "ollama", "model": "m"}}}
             with mock.patch.object(collect.blogs, "fetch", return_value=[post]) as fetch:
                 with mock.patch.object(rank, "embed", side_effect=RuntimeError("Ollama is off")), \
                      self.assertRaises(RuntimeError):

@@ -1,4 +1,4 @@
-"""The daily run as a LangGraph flow: collect, then rank, then write the report."""
+"""The daily run as a LangGraph flow: collect, rank, score, then write the report."""
 from datetime import date
 from pathlib import Path
 from typing import TypedDict
@@ -10,11 +10,13 @@ from .collect import collect
 from .db import ROOT, connect
 from .rank import load_profile, rank
 from .report import render
+from .score import score
 
 
 class State(TypedDict, total=False):
     errors: list
-    best: list  # (score, title, url), best first
+    candidates: list  # (similarity, title, url), best first
+    best: list  # (score, title, url, reason), best first
     report: str  # path of the written file
 
 
@@ -31,13 +33,18 @@ def build(config, checkpointer=None):
         return {"errors": with_db(lambda db: collect(config, db))[2]}
 
     def rank_step(state):
-        return {"best": with_db(lambda db: rank(config, db, load_profile()))}
+        return {"candidates": with_db(lambda db: rank(config, db, load_profile()))}
+
+    def score_step(state):
+        errors = list(state["errors"])
+        best = with_db(lambda db: score(config, db, load_profile(), state["candidates"], errors))
+        return {"best": best, "errors": errors}
 
     def report_step(state):
         def details(db):
             query = "SELECT source, published, body FROM articles WHERE url = ?"
-            return [(*item, *db.execute(query, (item[2],)).fetchone())
-                    for item in state["best"][:config["ranking"]["top_k"]]]
+            return [(total, title, url, *db.execute(query, (url,)).fetchone(), reason)
+                    for total, title, url, reason in state["best"]]
 
         today = date.today().isoformat()
         folder = ROOT / config["paths"]["reports"]
@@ -49,10 +56,12 @@ def build(config, checkpointer=None):
     graph = StateGraph(State)
     graph.add_node("collect", collect_step)
     graph.add_node("rank", rank_step)
+    graph.add_node("score", score_step)
     graph.add_node("write_report", report_step)
     graph.add_edge(START, "collect")
     graph.add_edge("collect", "rank")
-    graph.add_edge("rank", "write_report")
+    graph.add_edge("rank", "score")
+    graph.add_edge("score", "write_report")
     graph.add_edge("write_report", END)
     return graph.compile(checkpointer=checkpointer)
 

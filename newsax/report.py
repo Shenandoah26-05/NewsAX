@@ -15,16 +15,17 @@ def _preview(body):
 
 
 def render(items, date, errors=()):
-    """`items` are (score, title, url, source, published, body), best first."""
+    """`items` are (score, title, url, source, published, body[, reason]), best first."""
     lines = [f"# Morning report, {date}", ""]
     if not items:
         lines += ["Nothing new that matches your topics.", ""]
-    for number, (score, title, url, source, published, body) in enumerate(items, 1):
+    for number, (score, title, url, source, published, body, *reason) in enumerate(items, 1):
         link = url.replace(" ", "%20").replace("<", "%3C").replace(">", "%3E")
         lines += [f"## {number}. {_plain(title)}", "",
-                  f"{source}, {published[:10]}, match {score:.2f}: <{link}>", "",
+                  f"{source}, {published[:10]}, score {score:.2f}: <{link}>", "",
+                  *([f"*Why:* {_plain(reason[0])}", ""] if reason else []),
                   _plain(_preview(body)), ""]
     if errors:
-        lines += ["---", "", "Sources that could not be read:", ""]
+        lines += ["---", "", "Problems during this run:", ""]
         lines += [f"- {_plain(e)}" for e in errors] + [""]
     return "\n".join(lines)

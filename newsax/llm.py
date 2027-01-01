@@ -49,10 +49,10 @@ def ask_json(provider, model, prompt, schema, budget):
     if provider == "ollama":
         reply = post(OLLAMA_URL, {
             "model": model, "messages": messages, "format": schema, "stream": False,
-            "options": {"num_ctx": budget["context"], "num_predict": budget["output"]}})
+            "options": {"num_ctx": budget["context"], "num_predict": budget["output"], "temperature": 0}})
     elif provider == "openrouter":
         reply = post(OPENROUTER_URL, {
-            "model": model, "messages": messages, "max_tokens": budget["output"],
+            "model": model, "messages": messages, "max_tokens": budget["output"], "temperature": 0,
             "response_format": {"type": "json_schema", "json_schema": {
                 "name": "answer", "strict": True, "schema": schema}},
             # only use hosts that honour the JSON schema
