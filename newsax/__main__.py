@@ -6,7 +6,8 @@ python -m newsax collect                    fetch everything and keep only new i
 python -m newsax rank                       sort stored items by your interests
 python -m newsax run                        collect, rank and write today's report
 python -m newsax evaluate                   compare the ranking with labels.csv
-python -m newsax facts                      pull facts from today's best articles"""
+python -m newsax facts                      pull facts from today's best articles
+python -m newsax web                        show the latest report in the browser"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
@@ -83,6 +84,11 @@ def main(args):
                 for item in facts_for(config, connection, url):
                     print(f"  - {item['fact']}\n    \"{item['quote']}\"")
             connection.close()
+        elif args == ["web"]:
+            import uvicorn
+            from .web import create_app
+            print("Report at http://localhost:8000 (Ctrl+C to stop)")
+            uvicorn.run(create_app(config), host="127.0.0.1", port=8000, log_level="warning")
         else:
             sys.exit(__doc__)
     except ConfigError as e:
