@@ -16,7 +16,7 @@ filters -> fetch -> normalize/dedupe -> rank -> extract facts -> synthesize -> r
 
 | Need | Choice | Why |
 |---|---|---|
-| Orchestration | LangGraph | Explicit steps, resumes a failed run from a checkpoint |
+| Orchestration | Small pipeline of our own (`newsax/flow.py`) | Explicit steps, resumes a failed run; LangGraph was dropped because Windows blocked one of its libraries |
 | Model serving | Ollama + OpenRouter | Ollama for local runs, OpenRouter for hosted models |
 | LLM | Any model, set in config | Swap and benchmark without code changes |
 | Embeddings | `nomic-embed-text` or `bge-m3` via Ollama | Local |

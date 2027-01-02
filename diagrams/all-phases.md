@@ -75,7 +75,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     T([Scheduler: every morning]) --> A
-    subgraph LG[LangGraph run, resumes from last checkpoint]
+    subgraph LG[Daily run, resumes from the failed step]
         A[Fetch] --> B[Rank] --> C[Extract facts] --> D[Synthesize]
     end
     N[arXiv and blogs] --> A

@@ -35,7 +35,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T05 | B. Sources | Blog RSS fetcher and text cleaning | T01 | Returns clean article text from 3 blogs | ✅ 2027-01-01 |
 | T06 | B. Sources | Remove duplicates | T03, T04, T05 | A second run adds no repeats | ✅ 2027-01-01 |
 | T07 | C. First report | `profile.yaml`, embeddings and similarity rank | T06 | On-topic items come out on top | ✅ 2027-01-01 |
-| T08 | C. First report | LangGraph flow that writes `report.md` | T07 | One command runs start to finish | ✅ 2027-01-01 |
+| T08 | C. First report | Pipeline that writes the report | T07 | One command runs start to finish | ✅ 2027-01-01 |
 
 ## Phase 2: Pick and read well
 
