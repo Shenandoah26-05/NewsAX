@@ -33,6 +33,7 @@ class LLMTest(unittest.TestCase):
         self.assertEqual(answer, {"ok": False})
         self.assertEqual(call.args[1]["response_format"]["json_schema"]["schema"], SCHEMA)
         self.assertEqual(call.args[2], {"Authorization": "Bearer test-key"})
+        self.assertEqual(call.args[1]["provider"]["only"], ["deepinfra", "reka"])
 
     def test_bad_answers_are_rejected(self):
         for content in ("not json", json.dumps({"other": 1}), "[1]"):

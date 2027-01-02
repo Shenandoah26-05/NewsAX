@@ -9,6 +9,8 @@ from .chunk import estimate_tokens
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+# the only companies OpenRouter may send our requests to
+OPENROUTER_PROVIDERS = ["deepinfra", "reka"]
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 TIMEOUT = 600  # seconds; local models can be slow on the first call
 
@@ -60,8 +62,8 @@ def ask_json(provider, model, prompt, schema, budget):
             "model": model, "messages": messages, "max_tokens": budget["output"], "temperature": 0,
             "response_format": {"type": "json_schema", "json_schema": {
                 "name": "answer", "strict": True, "schema": schema}},
-            # only use hosts that honour the JSON schema
-            "provider": {"require_parameters": True}},
+            # only these companies, and only if they honour the JSON schema
+            "provider": {"only": OPENROUTER_PROVIDERS, "require_parameters": True}},
             {"Authorization": f"Bearer {api_key()}"})
     else:
         raise LLMError(f"Unknown provider: {provider}")
