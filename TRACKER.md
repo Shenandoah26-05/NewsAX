@@ -11,11 +11,11 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 1. Basic flow | 8 | 8 |
 | 2. Pick and read well | 6 | 8 |
 | 3. Your reactions | 4 | 5 |
-| 4. Learning | 3 | 5 |
+| 4. Learning | 5 | 5 |
 | 5. Daily use | 2 | 5 |
-| **All** | **23** | **31** |
+| **All** | **25** | **31** |
 
-**Next up:** T31, T11, T17, T24, T25, T27, T29
+**Next up:** T31, T11, T17, T27, T29
 
 ## How we work
 
@@ -67,8 +67,8 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T21 | H. Memory | Learn preferences from your notes | T20 | A note shows up as a preference | ✅ 2027-01-02 |
 | T22 | H. Memory | Make past facts searchable | T15 | A search returns related facts | ✅ 2027-01-02 |
 | T23 | H. Memory | Link today's news to past reports | T16, T22 | The report mentions a real earlier item | ✅ 2027-01-03 |
-| T24 | I. Adapting | Feedback changes ranking and filters, with fade-out | T20, T21 | A thumbs down lowers similar items | ⬜ |
-| T25 | I. Adapting | Queries use preferences, plus 1 or 2 exploratory | T21 | Queries change after feedback | ⬜ |
+| T24 | I. Adapting | Feedback changes ranking and filters, with fade-out | T20, T21 | A thumbs down lowers similar items | ✅ 2027-01-03 |
+| T25 | I. Adapting | Queries use preferences, plus 1 or 2 exploratory | T21 | Queries change after feedback | ✅ 2027-01-03 |
 
 ## Phase 5: Daily use
 
@@ -113,3 +113,5 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-02 | T21 | done |
 | 2027-01-02 | T22 | done |
 | 2027-01-03 | T23 | done |
+| 2027-01-03 | T24 | done |
+| 2027-01-03 | T25 | done |

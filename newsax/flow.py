@@ -12,10 +12,13 @@ from .db import ROOT, connect
 from .facts import facts_for
 from .history import find_links
 from .llm import LLMError
+from .queries import build_queries
 from .memory import index_facts, learn
+from . import rank as rank_module
 from .rank import load_profile, rank
 from .report import render
 from .score import score
+from .taste import adjust
 from .synthesize import synthesize
 
 
@@ -29,20 +32,37 @@ def steps(config):
             db.close()
 
     def collect_step(state):
-        return {"errors": with_db(lambda db: collect(config, db))[2]}
+        errors = []
+
+        def gather(db):
+            # notes are read first, so today's searches can use them
+            preferences = learn(config, db, errors)
+            extra = []
+            if config.get("queries", {}).get("adapt"):
+                extra = build_queries(config, db, load_profile()["topics"], preferences, errors)
+            return collect(config, db, extra)[2]
+
+        found = with_db(gather)
+        return {"errors": errors + found}
 
     def rank_step(state):
         return {"candidates": with_db(lambda db: rank(config, db, load_profile()))}
 
     def score_step(state):
         errors = list(state["errors"])
-        best = with_db(lambda db: score(config, db, load_profile(), state["candidates"], errors))
-        return {"best": best, "errors": errors}
+        def pick(db):
+            preferences = learn(config, db, errors)
+            urls = [url for _, _, url in state["candidates"]]
+            rows = [db.execute("SELECT title, body FROM articles WHERE url = ?", (u,)).fetchone() for u in urls]
+            changes = {}
+            if db.execute("SELECT 1 FROM feedback WHERE kind != 'note' LIMIT 1").fetchone():
+                vectors = rank_module.embed(config["embeddings"]["model"],
+                                            [f"{t}. {(b or '')[:1000]}" for t, b in rows])
+                changes = adjust(config, db, list(zip(urls, vectors)))
+            return score(config, db, load_profile(), state["candidates"], errors, preferences, changes)
 
-    def learn_step(state):
-        errors = list(state["errors"])
-        with_db(lambda db: learn(config, db, errors))
-        return {"errors": errors}
+        best = with_db(pick)
+        return {"best": best, "errors": errors}
 
     def remember_step(state):
         errors = list(state["errors"])
@@ -95,7 +115,7 @@ def steps(config):
         with_db(save)
         return {"report": str(path)}
 
-    return [("collect", collect_step), ("rank", rank_step), ("score", score_step), ("learn", learn_step), ("read_facts", facts_step),
+    return [("collect", collect_step), ("rank", rank_step), ("score", score_step), ("read_facts", facts_step),
             ("remember", remember_step),
             ("synthesize", synthesize_step),
             ("link", link_step), ("write_report", report_step)]

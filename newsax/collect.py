@@ -5,18 +5,18 @@ from .db import save_if_new
 from .sources import arxiv, blogs, openalex
 
 
-def collect(config, db):
+def collect(config, db, extra_queries=()):
     """Returns (items found, items new, error messages). One failing source does not stop the rest."""
     sources = config["sources"]
     since = datetime.now(timezone.utc) - timedelta(days=sources["days"])
     documents, errors = [], []
     # any failure is recorded and skipped, so one source cannot cost the whole report
-    for query in sources["arxiv_queries"]:
+    for query in [*sources["arxiv_queries"], *extra_queries]:
         try:
             documents += arxiv.fetch(query, since)
         except Exception as e:
             errors.append(f"arXiv '{query}': {e}")
-    for query in sources.get("openalex_queries", []):
+    for query in [*sources.get("openalex_queries", []), *extra_queries]:
         try:
             documents += openalex.fetch(query, since)
         except Exception as e:
