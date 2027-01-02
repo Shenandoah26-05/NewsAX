@@ -78,12 +78,12 @@ def render(report, created, report_id=0, reactions=None):
     facts = {f["id"]: f for f in report["facts"]}
     number = {article[2]: n for n, article in enumerate(report["articles"], 1)}
 
-    def line(item, quotes):
+    def line(item, quotes, after=""):
         urls = dict.fromkeys(facts[i]["url"] for i in item["ids"])
         cites = " ".join(_link(u, f"[{number[u]}]") for u in urls)
         shown = dict.fromkeys(facts[i]["quote"] for i in item["ids"]) if quotes else []
         return (f'<li id="{escape(item["id"])}">{escape(item["text"])} {cites}'
-                + "".join(f"<blockquote>{escape(q)}</blockquote>" for q in shown)
+                + "".join(f"<blockquote>{escape(q)}</blockquote>" for q in shown) + after
                 + _buttons((reactions or {}).get(item["id"], {})) + "</li>")
 
     def block(title, items, quotes):
@@ -91,6 +91,12 @@ def render(report, created, report_id=0, reactions=None):
 
     parts = [block("In short", report["summary"], False)] if report["summary"] else []
     parts += [block(s["theme"], s["lines"], True) for s in report["sections"]]
+    if report.get("links"):
+        related = "".join(
+            line(x, False, f'<blockquote>Related, from {escape(x["earlier"]["date"])}: {escape(x["earlier"]["fact"])} '
+                           f'{_link(x["earlier"]["url"], x["earlier"]["title"])}</blockquote>')
+            for x in report["links"])
+        parts.append(f"<section><h2>Connects to earlier reports</h2><ul>{related}</ul></section>")
     if report["articles"]:
         sources = "".join(f"<li>{_link(url, title)}</li>" for _, title, url, _ in report["articles"])
         parts.append(f"<section><h2>Sources</h2><ol>{sources}</ol></section>")

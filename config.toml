@@ -25,6 +25,10 @@ memory = 8000
 content = 36000
 output = 16000
 
+# how alike an earlier fact must be (0 to 1) before the report links to it
+[memory]
+link_similarity = 0.6
+
 # used to compare articles with your interests (an Ollama embedding model)
 [embeddings]
 model = "all-minilm"

@@ -34,6 +34,13 @@ def render(report, facts, articles, date, errors=()):
     for section in report["sections"]:
         lines += [f"## {_plain(section['theme'])}", ""]
         lines += [x for item in section["lines"] for x in line(item, True)] + [""]
+    if report.get("links"):
+        lines += ["## Connects to earlier reports", ""]
+        for item in report["links"]:
+            before = item["earlier"]
+            lines += line(item, False)
+            lines += [f"  Related, from {before['date']}: {_plain(before['fact'])} "
+                      f"[{_plain(before['title'])}]({_link(before['url'])})", ""]
     if articles:
         lines += ["## Sources", ""]
         lines += [f"{number[url]}. {_plain(title)} {_link(url)}" for _, title, url, _ in articles] + [""]

@@ -49,7 +49,9 @@ def rank(config, db, profile):
     """Scores recent articles, saves the scores and returns the best as (score, title, url)."""
     since = (datetime.now(timezone.utc) - timedelta(days=config["sources"]["days"])).isoformat()
     rows = db.execute("SELECT id, title, url, body, source FROM articles WHERE published >= ?", (since,)).fetchall()
-    rows_kept = [r for r in rows if not _mentions(f"{r[1]} {r[3]}", profile["avoid"])]
+    from .history import reported_urls  # imported here because history uses this module
+    shown = reported_urls(db)
+    rows_kept = [r for r in rows if r[2] not in shown and not _mentions(f"{r[1]} {r[3]}", profile["avoid"])]
     with db:  # scores from an earlier profile must not linger
         db.execute("UPDATE articles SET score = NULL")
     if not rows_kept:
