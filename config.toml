@@ -7,7 +7,7 @@ reports = "reports"
 # provider is "ollama" or "openrouter"; set model to any model that provider offers
 [llm.scoring]
 provider = "ollama"
-model = "llama3.2"
+model = "qwen2.5:3b"
 
 [llm.extraction]
 provider = "ollama"

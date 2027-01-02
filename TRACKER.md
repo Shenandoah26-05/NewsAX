@@ -9,13 +9,13 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | Phase | Done | Total |
 |---|---|---|
 | 1. Basic flow | 8 | 8 |
-| 2. Pick and read well | 7 | 8 |
+| 2. Pick and read well | 8 | 8 |
 | 3. Your reactions | 4 | 5 |
 | 4. Learning | 5 | 5 |
 | 5. Daily use | 3 | 5 |
-| **All** | **27** | **31** |
+| **All** | **28** | **31** |
 
-**Next up:** T11, T17, T29
+**Next up:** T17, T29
 
 ## How we work
 
@@ -44,7 +44,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T31 | D. Ranking | Live test of OpenRouter (later) | T02 | The same test prompt returns valid JSON from OpenRouter | ✅ 2027-01-03 |
 | T09 | D. Ranking | Hand-label about 30 articles (you) | T08 | Each is marked read or skip | ✅ 2027-01-01 |
 | T10 | D. Ranking | LLM scoring, threshold and top 8 | T02, T09 | You agree with most of the top 8 | ✅ 2027-01-01 |
-| T11 | D. Ranking | Compare models on the labelled set | T10 | A default model is chosen | ⬜ |
+| T11 | D. Ranking | Compare models on the labelled set | T10 | A default model is chosen | ✅ 2027-01-03 |
 | T12 | E. Facts | Split articles into chunks within the budget | T02, T08 | No call goes over 64k | ✅ 2027-01-01 |
 | T13 | E. Facts | Fact extraction, up to 4 per article | T10, T12 | Each fact has a quote | ✅ 2027-01-01 |
 | T14 | E. Facts | Quote check | T13 | A fake quote is dropped | ✅ 2027-01-01 |
@@ -118,3 +118,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-03 | T29 | doing |
 | 2027-01-03 | T27 | done |
 | 2027-01-03 | T31 | done |
+| 2027-01-03 | T11 | done |
