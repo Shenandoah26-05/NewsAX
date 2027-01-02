@@ -19,7 +19,7 @@ The note: {note}"""
 def _line_text(db, report_id, line_id):
     row = db.execute("SELECT body FROM reports WHERE id = ?", (report_id,)).fetchone()
     report = json.loads(row[0]) if row else {"summary": [], "sections": []}
-    lines = report["summary"] + [x for s in report["sections"] for x in s["lines"]]
+    lines = report["summary"] + report.get("links", []) + [x for s in report["sections"] for x in s["lines"]]
     return next((x["text"] for x in lines if x["id"] == line_id), "")
 
 

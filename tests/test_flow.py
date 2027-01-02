@@ -30,7 +30,7 @@ class FlowTest(unittest.TestCase):
             config = {"paths": {"database": f"{folder}/t.db", "reports": f"{folder}/reports"},
                       "sources": {"days": 7, "arxiv_queries": [], "blogs": ["feed"]},
                       "ranking": {"candidates": 40, "top_k": 8, "threshold": 3.0, "facts_per_article": 4,
-                                  "chunk_tokens": 100, "max_chunks": 3}, "embeddings": {"model": "m"},
+                                  "chunk_tokens": 100, "max_chunks": 3}, "embeddings": {"model": "m"}, "memory": {"link_similarity": 0.6},
                       "llm": {s: {"provider": "ollama", "model": "m"} for s in ("scoring", "extraction", "synthesis")}}
             with mock.patch.object(collect.blogs, "fetch", return_value=[post]), \
                  mock.patch.object(rank, "embed", side_effect=lambda m, texts: [[1.0]] * len(texts)):
@@ -46,7 +46,7 @@ class FlowTest(unittest.TestCase):
             config = {"paths": {"database": f"{folder}/t.db", "reports": f"{folder}/reports"},
                       "sources": {"days": 7, "arxiv_queries": [], "blogs": ["feed"]},
                       "ranking": {"candidates": 40, "top_k": 8, "threshold": 3.0, "facts_per_article": 4,
-                                  "chunk_tokens": 100, "max_chunks": 3}, "embeddings": {"model": "m"},
+                                  "chunk_tokens": 100, "max_chunks": 3}, "embeddings": {"model": "m"}, "memory": {"link_similarity": 0.6},
                       "llm": {s: {"provider": "ollama", "model": "m"} for s in ("scoring", "extraction", "synthesis")}}
             with mock.patch.object(collect.blogs, "fetch", return_value=[post]) as fetch:
                 with mock.patch.object(rank, "embed", side_effect=RuntimeError("Ollama is off")), \

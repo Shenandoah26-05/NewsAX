@@ -24,7 +24,7 @@ def react(db, report_id, line_id, kind, note=""):
     if not row or kind not in KINDS:
         raise ValueError("Unknown report or reaction.")
     report = json.loads(row[0])
-    lines = report["summary"] + [x for s in report["sections"] for x in s["lines"]]
+    lines = report["summary"] + report.get("links", []) + [x for s in report["sections"] for x in s["lines"]]
     if line_id not in {x["id"] for x in lines}:
         raise ValueError("Unknown line.")
     note = note.strip()[:MAX_NOTE]

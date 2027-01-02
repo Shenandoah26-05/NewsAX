@@ -10,6 +10,7 @@ import sqlite3
 from .collect import collect
 from .db import ROOT, connect
 from .facts import facts_for
+from .history import find_links
 from .llm import LLMError
 from .memory import index_facts, learn
 from .rank import load_profile, rank
@@ -70,6 +71,15 @@ def steps(config):
         print("Writing the report", flush=True)
         return {"written": synthesize(config, state["facts"], load_profile()["style"])}
 
+    def link_step(state):
+        errors = list(state["errors"])
+        try:
+            links = with_db(lambda db: find_links(config, db, state["facts"], state["best"]))
+        except LLMError as e:
+            errors.append(f"Linking to earlier reports: {e}")
+            links = []
+        return {"written": {**state["written"], "links": links}, "errors": errors}
+
     def report_step(state):
         def save(db):  # kept with its line ids, for the web page and feedback
             saved = {**state["written"], "facts": state["facts"], "articles": state["best"]}
@@ -87,7 +97,8 @@ def steps(config):
 
     return [("collect", collect_step), ("rank", rank_step), ("score", score_step), ("learn", learn_step), ("read_facts", facts_step),
             ("remember", remember_step),
-            ("synthesize", synthesize_step), ("write_report", report_step)]
+            ("synthesize", synthesize_step),
+            ("link", link_step), ("write_report", report_step)]
 
 
 def run(config):
