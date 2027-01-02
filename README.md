@@ -10,6 +10,7 @@ An agent that collects new research and blog posts, picks what matters to you, a
 ## Run
 
 `python -m newsax run` does everything and writes `reports/report-DATE.md`. Ollama must be running with the `all-minilm` and `llama3.2` models.
+`python -m newsax web` opens the latest report as a web page at http://localhost:8000.
 `python -m newsax facts` shows the key facts of the best articles, with quotes.
 `python -m newsax evaluate` checks the ranking against your marks in `labels.csv`.
 
