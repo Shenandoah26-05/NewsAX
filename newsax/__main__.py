@@ -9,7 +9,9 @@ python -m newsax evaluate                   compare the ranking with labels.csv
 python -m newsax facts                      pull facts from today's best articles
 python -m newsax web                        show the latest report in the browser
 python -m newsax learn                      turn your notes into preferences
-python -m newsax search "QUERY"             find past facts by meaning"""
+python -m newsax search "QUERY"             find past facts by meaning
+python -m newsax schedule HH:MM             write the report every day at this time (Windows)
+python -m newsax unschedule                 stop the daily run"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
@@ -109,6 +111,17 @@ def main(args):
                 print(f"{similarity:.2f}  {fact}\n      {title}\n      {url}")
             if not found:
                 print("No saved facts yet. Run the daily run first.")
+        elif (len(args) == 2 and args[0] == "schedule") or args == ["unschedule"]:
+            from . import schedule
+            try:
+                if args[0] == "schedule":
+                    schedule.install(args[1])
+                    print(f"The report will be written every day at {args[1]}. Log: data/daily.log")
+                else:
+                    schedule.remove()
+                    print("The daily run is removed.")
+            except schedule.ScheduleError as e:
+                sys.exit(f"Schedule error: {e}")
         else:
             sys.exit(__doc__)
     except ConfigError as e:
