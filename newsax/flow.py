@@ -1,11 +1,11 @@
-"""The daily run as a LangGraph flow: collect, rank, score, read for facts, then write the report."""
+"""The daily run: collect, rank, score, read for facts, then write the report.
+
+Progress is saved after each step, so a run that fails continues from that step next time.
+"""
 import json
 from datetime import date
 from pathlib import Path
-from typing import TypedDict
-
-from langgraph.checkpoint.sqlite import SqliteSaver
-from langgraph.graph import END, START, StateGraph
+import sqlite3
 
 from .collect import collect
 from .db import ROOT, connect
@@ -17,17 +17,8 @@ from .score import score
 from .synthesize import synthesize
 
 
-class State(TypedDict, total=False):
-    errors: list
-    candidates: list  # (similarity, title, url), best first
-    best: list  # (score, title, url, reason), best first
-    facts: list
-    written: dict  # summary and sections
-    report: str  # path of the written file
-
-
-def build(config, checkpointer=None):
-    # each step opens its own connection, because LangGraph may run steps on other threads
+def steps(config):
+    """(name, function) pairs in order. Each takes the state so far and returns what it adds."""
     def with_db(work):
         db = connect(config["paths"]["database"])
         try:
@@ -80,31 +71,29 @@ def build(config, checkpointer=None):
         with_db(save)
         return {"report": str(path)}
 
-    graph = StateGraph(State)
-    graph.add_node("collect", collect_step)
-    graph.add_node("rank", rank_step)
-    graph.add_node("score", score_step)
-    graph.add_node("read_facts", facts_step)
-    graph.add_node("synthesize", synthesize_step)
-    graph.add_node("write_report", report_step)
-    graph.add_edge(START, "collect")
-    graph.add_edge("collect", "rank")
-    graph.add_edge("rank", "score")
-    graph.add_edge("score", "read_facts")
-    graph.add_edge("read_facts", "synthesize")
-    graph.add_edge("synthesize", "write_report")
-    graph.add_edge("write_report", END)
-    return graph.compile(checkpointer=checkpointer)
+    return [("collect", collect_step), ("rank", rank_step), ("score", score_step), ("read_facts", facts_step),
+            ("synthesize", synthesize_step), ("write_report", report_step)]
 
 
 def run(config):
     """One run a day. If today's run stopped halfway, it continues from the step that failed."""
     saved = ROOT / Path(config["paths"]["database"]).with_name("checkpoints.db")
     saved.parent.mkdir(parents=True, exist_ok=True)
-    thread = {"configurable": {"thread_id": date.today().isoformat()}}
-    with SqliteSaver.from_conn_string(str(saved)) as checkpointer:
-        graph = build(config, checkpointer)
-        unfinished = graph.get_state(thread).next
-        if unfinished:
-            print(f"Continuing the earlier run from: {', '.join(unfinished)}")
-        return graph.invoke(None if unfinished else {}, thread)
+    today = date.today().isoformat()
+    store = sqlite3.connect(saved)
+    try:
+        store.execute("CREATE TABLE IF NOT EXISTS progress (day TEXT PRIMARY KEY, done INTEGER, state TEXT)")
+        row = store.execute("SELECT done, state FROM progress WHERE day = ?", (today,)).fetchone()
+        done, state = (row[0], json.loads(row[1])) if row else (0, {})
+        order = steps(config)
+        if done:
+            print(f"Continuing the earlier run from: {order[done][0]}")
+        for number in range(done, len(order)):
+            state.update(order[number][1](state))
+            with store:
+                store.execute("INSERT OR REPLACE INTO progress VALUES (?, ?, ?)", (today, number + 1, json.dumps(state)))
+        with store:  # finished, so running again today starts afresh
+            store.execute("DELETE FROM progress WHERE day = ?", (today,))
+        return state
+    finally:
+        store.close()
