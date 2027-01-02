@@ -26,7 +26,7 @@
 "T24":["Your thumbs change what gets picked next. Old dislikes slowly fade.","Reports improve the more you use them."],
 "T25":["The agent writes its searches from what you like, plus one or two new directions.","It follows your interests without trapping you in a bubble."],
 "T26":["Adds Substack newsletters and OpenAlex, a free index of research.","A wider view of what is happening."],
-"T27":["Checks whether Reddit may be used, then adds it or drops it.","We only collect data in permitted ways."],
+"T27":["Dropped: Reddit ended its RSS feeds and stopped taking new API requests, so there is no permitted way to read it.","We only collect data in permitted ways."],
 "T28":["If a run breaks halfway, it continues from where it stopped. One broken source does not stop the rest.","A small fault should not cost you the morning report."],
 "T29":["Makes the agent run by itself every morning.","No need to remember to start it."],
 "T30":["You use it for a week and we fine tune the writing and choices.","The final check that it is really useful."]
