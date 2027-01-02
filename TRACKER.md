@@ -10,12 +10,12 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 |---|---|---|
 | 1. Basic flow | 8 | 8 |
 | 2. Pick and read well | 6 | 8 |
-| 3. Your reactions | 2 | 5 |
+| 3. Your reactions | 4 | 5 |
 | 4. Learning | 0 | 5 |
 | 5. Daily use | 2 | 5 |
-| **All** | **18** | **31** |
+| **All** | **20** | **31** |
 
-**Next up:** T31, T11, T17, T19, T22, T27, T29
+**Next up:** T31, T11, T17, T21, T22, T27, T29
 
 ## How we work
 
@@ -57,8 +57,8 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T16 | F. Writing | Synthesizer: themes, sections and summary | T15 | Every line links to a source | ✅ 2027-01-01 |
 | T17 | F. Writing | Style guide from your writing preferences (needs your input) | T16 | You like how it reads | 🟨 |
 | T18 | G. Web and feedback | Report web page (FastAPI + HTMX), HTML escaped | T16 | The report opens in a browser | ✅ 2027-01-02 |
-| T19 | G. Web and feedback | Thumbs, notes, "more like this", "stop showing" | T18 | Buttons work on every line | ⬜ |
-| T20 | G. Web and feedback | Save feedback to SQLite | T19 | Feedback is still there after a restart | ⬜ |
+| T19 | G. Web and feedback | Thumbs, notes, "more like this", "stop showing" | T18 | Buttons work on every line | ✅ 2027-01-02 |
+| T20 | G. Web and feedback | Save feedback to SQLite | T19 | Feedback is still there after a restart | ✅ 2027-01-02 |
 
 ## Phase 4: Learning
 
@@ -108,3 +108,5 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-01 | T16 | done |
 | 2027-01-01 | T17 | doing |
 | 2027-01-02 | T18 | done |
+| 2027-01-02 | T19 | done |
+| 2027-01-02 | T20 | done |
