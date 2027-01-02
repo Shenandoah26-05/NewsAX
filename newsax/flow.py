@@ -11,6 +11,7 @@ from .collect import collect
 from .db import ROOT, connect
 from .facts import facts_for
 from .llm import LLMError
+from .memory import index_facts, learn
 from .rank import load_profile, rank
 from .report import render
 from .score import score
@@ -36,6 +37,19 @@ def steps(config):
         errors = list(state["errors"])
         best = with_db(lambda db: score(config, db, load_profile(), state["candidates"], errors))
         return {"best": best, "errors": errors}
+
+    def learn_step(state):
+        errors = list(state["errors"])
+        with_db(lambda db: learn(config, db, errors))
+        return {"errors": errors}
+
+    def remember_step(state):
+        errors = list(state["errors"])
+        try:
+            with_db(lambda db: index_facts(config, db))
+        except LLMError as e:  # the report matters more than the search index
+            errors.append(f"Saving facts for search: {e}")
+        return {"errors": errors}
 
     def facts_step(state):
         errors = list(state["errors"])
@@ -71,7 +85,8 @@ def steps(config):
         with_db(save)
         return {"report": str(path)}
 
-    return [("collect", collect_step), ("rank", rank_step), ("score", score_step), ("read_facts", facts_step),
+    return [("collect", collect_step), ("rank", rank_step), ("score", score_step), ("learn", learn_step), ("read_facts", facts_step),
+            ("remember", remember_step),
             ("synthesize", synthesize_step), ("write_report", report_step)]
 
 
@@ -82,16 +97,20 @@ def run(config):
     today = date.today().isoformat()
     store = sqlite3.connect(saved)
     try:
-        store.execute("CREATE TABLE IF NOT EXISTS progress (day TEXT PRIMARY KEY, done INTEGER, state TEXT)")
+        store.execute("CREATE TABLE IF NOT EXISTS progress (day TEXT PRIMARY KEY, done TEXT, state TEXT)")
         row = store.execute("SELECT done, state FROM progress WHERE day = ?", (today,)).fetchone()
-        done, state = (row[0], json.loads(row[1])) if row else (0, {})
+        done, state = (str(row[0]).split(), json.loads(row[1])) if row else ([], {})
         order = steps(config)
+        if not set(done) <= {name for name, _ in order}:  # saved by an older version
+            done, state = [], {}
+        todo = [(name, step) for name, step in order if name not in done]
         if done:
-            print(f"Continuing the earlier run from: {order[done][0]}")
-        for number in range(done, len(order)):
-            state.update(order[number][1](state))
+            print(f"Continuing the earlier run from: {todo[0][0]}")
+        for name, step in todo:
+            state.update(step(state))
+            done.append(name)
             with store:
-                store.execute("INSERT OR REPLACE INTO progress VALUES (?, ?, ?)", (today, number + 1, json.dumps(state)))
+                store.execute("INSERT OR REPLACE INTO progress VALUES (?, ?, ?)", (today, " ".join(done), json.dumps(state)))
         with store:  # finished, so running again today starts afresh
             store.execute("DELETE FROM progress WHERE day = ?", (today,))
         return state

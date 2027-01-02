@@ -20,9 +20,9 @@ filters -> fetch -> normalize/dedupe -> rank -> extract facts -> synthesize -> r
 | Model serving | Ollama + OpenRouter | Ollama for local runs, OpenRouter for hosted models |
 | LLM | Any model, set in config | Swap and benchmark without code changes |
 | Embeddings | `nomic-embed-text` or `bge-m3` via Ollama | Local |
-| Vectors | Qdrant | Used by Mem0 too |
+| Vectors | SQLite | Enough at this size, and no extra service or library |
 | Records | SQLite | Articles, facts, reports, feedback |
-| Preference memory | Mem0 (open source) | Turns your notes into retrievable preferences |
+| Preference memory | Our own (`newsax/memory.py`) | The local model turns each note into a short preference |
 | Scraping | feedparser, trafilatura, Crawl4AI (JS pages only) | Feeds first, browser last |
 | Report UI | FastAPI + HTMX | Small, per-line buttons are easy |
 | Scheduling | cron / Windows Task Scheduler | Enough for one run a day |
@@ -46,14 +46,14 @@ Each source is a plugin with one method: `fetch(query, since) -> list[Document]`
 
 | Type | Holds | Store |
 |---|---|---|
-| Profile (semantic) | Topics, authors, publications, style, dislikes | `profile.yaml` (yours, hand-editable) + Mem0 (learned) |
+| Profile (semantic) | Topics, authors, publications, style, dislikes | `profile.yaml` (yours, hand-editable) + SQLite (learned) |
 | Episodic | What was reported and when, your reactions | SQLite |
-| Knowledge | Facts from past reports, for linking | Qdrant + SQLite |
+| Knowledge | Facts from past reports, for linking | SQLite |
 | Seen list | URL and content hash of **every** candidate | SQLite |
 
 One change to your Step 3: keep full text and facts only for articles above the threshold, but keep a hash of **every** candidate. Otherwise rejected items come back and get re-scored each day.
 
-Mem0's open-source version no longer has graph memory, so "past linkage" is done by vector search over earlier facts.
+There is no graph memory, so "past linkage" is done by vector search over earlier facts.
 
 ## 5. Pipeline, mapped to your steps
 
@@ -96,7 +96,7 @@ Each paragraph or bullet has a stable id and these controls: thumbs up, thumbs d
 | Signal | Effect |
 |---|---|
 | Thumbs up / down | Adjusts weights for that topic, author and source |
-| Note | Saved as is, and passed to Mem0 to extract preferences |
+| Note | Saved as is, and turned into a preference |
 | "Stop showing this" | Hard filter in `profile.yaml` |
 | Style comment | Updates the style guide, after you approve it |
 
@@ -113,7 +113,7 @@ Fetched pages are untrusted. The model that reads them gets no tools, only retur
 | 1 | arXiv + RSS, dedupe, embedding rank, plain Markdown report | It runs end to end |
 | 2 | LLM ranking and fact extraction with quote check | You agree with most of the top 8 |
 | 3 | Web UI with per-line feedback | Feedback is saved |
-| 4 | Mem0, past linkage, feedback changes ranking | Reports visibly shift after a week |
+| 4 | Preference memory, past linkage, feedback changes ranking | Reports visibly shift after a week |
 | 5 | More sources, scheduling, style tuning | You read it each morning |
 
 Before phase 2, hand-label about 30 articles as read / skip. Use them to compare models and tune the score.
