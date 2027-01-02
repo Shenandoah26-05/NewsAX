@@ -45,6 +45,17 @@ CREATE TABLE IF NOT EXISTS reports (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     body    TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS preferences (
+    feedback_id INTEGER PRIMARY KEY,  -- the note it was learned from
+    note        TEXT NOT NULL,
+    text        TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fact_vectors (
+    fact_id INTEGER PRIMARY KEY,
+    model   TEXT NOT NULL,
+    text    TEXT NOT NULL,
+    vector  TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS feedback (
     id        INTEGER PRIMARY KEY,
     report_id INTEGER NOT NULL REFERENCES reports (id),

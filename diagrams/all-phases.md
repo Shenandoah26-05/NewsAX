@@ -59,12 +59,12 @@ flowchart TD
     D --> W[Web page]
     W --> U([You])
     U --> F[(Feedback)]
-    F --> M[(Mem0: preferences)]
+    F --> M[(Preferences)]
     F --> G[Update weights]
     G --> B
     M --> B
     M --> D
-    C --> Q[(Qdrant: past facts)]
+    C --> Q[(Past facts)]
     Q -->|related past facts| D
     class M,G,Q new
     classDef new fill:#ffe08a,stroke:#b7791f,color:#000
@@ -83,7 +83,7 @@ flowchart TD
     D --> W[Web page]
     W --> U([You])
     U --> F[(Feedback)]
-    F --> M[(Memory: SQLite, Qdrant, Mem0)]
+    F --> M[(Memory: SQLite)]
     M --> B
     M --> D
     F --> Y[Style guide tuning, with your approval]

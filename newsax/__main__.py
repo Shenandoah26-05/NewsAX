@@ -7,7 +7,9 @@ python -m newsax rank                       sort stored items by your interests
 python -m newsax run                        collect, rank and write today's report
 python -m newsax evaluate                   compare the ranking with labels.csv
 python -m newsax facts                      pull facts from today's best articles
-python -m newsax web                        show the latest report in the browser"""
+python -m newsax web                        show the latest report in the browser
+python -m newsax learn                      turn your notes into preferences
+python -m newsax search "QUERY"             find past facts by meaning"""
 import sys
 
 from .config import PROVIDERS, STEPS, ConfigError, load
@@ -89,6 +91,24 @@ def main(args):
             from .web import create_app
             print("Report at http://localhost:8000 (Ctrl+C to stop)")
             uvicorn.run(create_app(config), host="127.0.0.1", port=8000, log_level="warning")
+        elif args == ["learn"]:
+            from .memory import learn
+            connection = connect(config["paths"]["database"])
+            errors = []
+            learned = learn(config, connection, errors)
+            connection.close()
+            print("\n".join(f"- {p}" for p in learned) or "Nothing learned yet. Add a note on a report line.")
+            for error in errors:
+                print(f"Skipped {error}")
+        elif len(args) == 2 and args[0] == "search":
+            from .memory import search_facts
+            connection = connect(config["paths"]["database"])
+            found = search_facts(config, connection, args[1])
+            connection.close()
+            for similarity, fact, title, url in found:
+                print(f"{similarity:.2f}  {fact}\n      {title}\n      {url}")
+            if not found:
+                print("No saved facts yet. Run the daily run first.")
         else:
             sys.exit(__doc__)
     except ConfigError as e:
