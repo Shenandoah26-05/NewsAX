@@ -12,10 +12,10 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2. Pick and read well | 6 | 8 |
 | 3. Your reactions | 4 | 5 |
 | 4. Learning | 5 | 5 |
-| 5. Daily use | 2 | 5 |
-| **All** | **25** | **31** |
+| 5. Daily use | 3 | 5 |
+| **All** | **26** | **31** |
 
-**Next up:** T31, T11, T17, T27, T29
+**Next up:** T31, T11, T17, T29
 
 ## How we work
 
@@ -75,7 +75,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | ID | Batch | Ticket | Needs | Done when | Status |
 |---|---|---|---|---|---|
 | T26 | J. More sources | Substack and OpenAlex | T08 | Both show up in candidates | ✅ 2027-01-01 |
-| T27 | J. More sources | Reddit (optional): check what is allowed first | T08 | Added, or dropped with a reason | ⬜ |
+| T27 | J. More sources | Reddit (optional): check what is allowed first | T08 | Added, or dropped with a reason | ✅ 2027-01-03 |
 | T28 | K. Reliability | Resume from checkpoint; one bad source doesn't stop the run | T08 | A forced failure recovers | ✅ 2027-01-01 |
 | T29 | K. Reliability | Daily schedule | T28 | A report is there each morning | 🟨 |
 | T30 | K. Reliability | One-week trial and style tuning | T24, T29 | You read it 5 days in a row | ⬜ |
@@ -116,3 +116,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-03 | T24 | done |
 | 2027-01-03 | T25 | done |
 | 2027-01-03 | T29 | doing |
+| 2027-01-03 | T27 | done |

@@ -37,7 +37,7 @@ Put both providers behind one small interface, with provider and model set per s
 | Scholarly graph | OpenAlex or Semantic Scholar | Use instead of Google Scholar, which has no official API |
 | Substack | `<publication>/feed` | RSS |
 | Personal blogs | RSS, then trafilatura | |
-| Reddit | Optional, last | Self-service API keys ended and public access is being wound down; verify what is allowed first |
+| Reddit | Dropped (3 Jan 2027) | RSS feeds ended and new public API requests closed on 31 Oct 2026, so there is no permitted way in |
 | X / Twitter | Skip in v1 | API is paid and scraping is fragile. Follow the authors' blogs instead |
 
 Each source is a plugin with one method: `fetch(query, since) -> list[Document]`. One failing source must not stop the run.
