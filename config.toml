@@ -25,6 +25,10 @@ memory = 8000
 content = 36000
 output = 16000
 
+# let your preferences write extra searches, plus one new direction a day
+[queries]
+adapt = true
+
 # how alike an earlier fact must be (0 to 1) before the report links to it
 [memory]
 link_similarity = 0.6

@@ -62,9 +62,14 @@ def rank(config, db, profile):
     # title and opening lines are enough to tell what an article is about
     articles = embed(model, [f"{title}. {(body or '')[:1000]}" for _, title, _, body, _ in rows_kept])
 
+    from .taste import adjust  # imported here because taste uses this module
+    changes = adjust(config, db, [(r[2], v) for r, v in zip(rows_kept, articles)])
+
     scored = []
     for (article_id, title, url, _, _), vector in zip(rows_kept, articles):
-        score = max(cosine(vector, t) for t in topics)
+        if changes[url] is None:  # you asked to stop seeing this
+            continue
+        score = max(cosine(vector, t) for t in topics) + changes[url]
         if any(p.lower() in url.lower() for p in profile["publications"]):
             score += BOOST
         scored.append((score, article_id, title, url))

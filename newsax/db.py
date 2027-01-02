@@ -45,6 +45,10 @@ CREATE TABLE IF NOT EXISTS reports (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     body    TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS daily_queries (
+    key     TEXT PRIMARY KEY,
+    queries TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS preferences (
     feedback_id INTEGER PRIMARY KEY,  -- the note it was learned from
     note        TEXT NOT NULL,

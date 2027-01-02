@@ -14,6 +14,7 @@ SCHEMA = {
 }
 # one title and opening text needs far less than the full budget, and a small context is much faster
 SMALL_BUDGET = {"context": 4096, "output": 300}
+FEEDBACK_SCALE = 3
 
 PROMPT = """You help one reader decide what is worth reading this morning.
 The reader's topics:
@@ -31,8 +32,10 @@ Title: {title}
 Text: {text}"""
 
 
-def score_one(llm, topics, title, body):
+def score_one(llm, topics, title, body, preferences=()):
     prompt = PROMPT.format(topics="\n".join(f"- {t}" for t in topics), title=title, text=(body or "")[:2000])
+    if preferences:
+        prompt = "The reader has also said, and this matters:\n" + "".join(f"- {p}\n" for p in preferences) + "\n" + prompt
     answer = ask_json(llm["provider"], llm["model"], prompt, SCHEMA, SMALL_BUDGET)
     try:
         answer.update({k: min(5, max(1, int(answer[k]))) for k in WEIGHTS})
@@ -42,29 +45,32 @@ def score_one(llm, topics, title, body):
     return answer
 
 
-def cached_score(db, llm, topics, url, title, body):
+def cached_score(db, llm, topics, url, title, body, preferences=()):
     """Scores an article once per model and topic list, then reuses the result."""
-    key = hashlib.sha256(json.dumps([llm["provider"], llm["model"], topics, PROMPT]).encode()).hexdigest()
+    settings = [llm["provider"], llm["model"], topics, PROMPT] + ([list(preferences)] if preferences else [])
+    key = hashlib.sha256(json.dumps(settings).encode()).hexdigest()
     row = db.execute("SELECT answer FROM scores WHERE url = ? AND key = ?", (url, key)).fetchone()
     if row:
         return json.loads(row[0])
-    answer = score_one(llm, topics, title, body)
+    answer = score_one(llm, topics, title, body, preferences)
     with db:
         db.execute("INSERT INTO scores (url, key, answer) VALUES (?, ?, ?)", (url, key, json.dumps(answer)))
     return answer
 
 
-def score(config, db, profile, candidates, errors):
+def score(config, db, profile, candidates, errors, preferences=(), changes=None):
     """`candidates` are (similarity, title, url). Returns the best as (score, title, url, reason)."""
     results = []
     for similarity, title, url in candidates:
         body = db.execute("SELECT body FROM articles WHERE url = ?", (url,)).fetchone()[0]
         try:
-            answer = cached_score(db, config["llm"]["scoring"], profile["topics"], url, title, body)
+            answer = cached_score(db, config["llm"]["scoring"], profile["topics"], url, title, body, preferences)
         except LLMError as e:
             errors.append(f"Scoring '{title}': {e}")
             continue
-        results.append((answer["total"], similarity, title, url, str(answer["reason"])))
+        # your reactions move the model's 1 to 5 score too
+        total = round(answer["total"] + FEEDBACK_SCALE * ((changes or {}).get(url) or 0), 2)
+        results.append((total, similarity, title, url, str(answer["reason"])))
     if candidates and not results:
         raise LLMError(f"No article could be scored. {errors[-1]}")
     # equal scores are settled by similarity
