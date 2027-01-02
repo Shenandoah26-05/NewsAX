@@ -77,7 +77,7 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | T26 | J. More sources | Substack and OpenAlex | T08 | Both show up in candidates | ✅ 2027-01-01 |
 | T27 | J. More sources | Reddit (optional): check what is allowed first | T08 | Added, or dropped with a reason | ⬜ |
 | T28 | K. Reliability | Resume from checkpoint; one bad source doesn't stop the run | T08 | A forced failure recovers | ✅ 2027-01-01 |
-| T29 | K. Reliability | Daily schedule | T28 | A report is there each morning | ⬜ |
+| T29 | K. Reliability | Daily schedule | T28 | A report is there each morning | 🟨 |
 | T30 | K. Reliability | One-week trial and style tuning | T24, T29 | You read it 5 days in a row | ⬜ |
 
 ## Log
@@ -115,3 +115,4 @@ References: [plan](PLAN.md) · [diagrams](diagrams/all-phases.md)
 | 2027-01-03 | T23 | done |
 | 2027-01-03 | T24 | done |
 | 2027-01-03 | T25 | done |
+| 2027-01-03 | T29 | doing |
